@@ -1,0 +1,41 @@
+{
+  "name": "mk-portfolio",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro sync && astro check && astro build",
+    "preview": "astro preview",
+    "check": "astro sync && astro check",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "npm run build && playwright test",
+    "test:a11y": "npm run build && playwright test tests/e2e/a11y.spec.ts",
+    "test:lighthouse": "lhci autorun",
+    "check:links": "linkinator ./dist --recurse --skip \"^(mailto:|https://song-frontend\\.pages\\.dev|https://github\\.com)\""
+  },
+  "dependencies": {
+    "@astrojs/mdx": "^4.3.14",
+    "@astrojs/sitemap": "^3.7.7",
+    "@fontsource/outfit": "^5.3.0",
+    "@fontsource/syne": "^5.3.0",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^5.18.2",
+    "tailwindcss": "^4.3.5"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@axe-core/playwright": "^4.14.1",
+    "@lhci/cli": "^0.15.1",
+    "@playwright/test": "^1.65.2",
+    "linkinator": "^8.1.0",
+    "sharp": "^0.35.6",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.171.0"
+  },
+  "overrides": {
+    "rollup": "npm:@rollup/wasm-node@4.70.0"
+  }
+}
