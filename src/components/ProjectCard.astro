@@ -1,0 +1,50 @@
+---
+import { Picture } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+  featured?: boolean;
+}
+
+const { project, featured = false } = Astro.props;
+const href = `/projects/${project.id}/`;
+const { title, tagline, stack, timeframe, cover, coverAlt } = project.data;
+---
+
+<article class="border-t border-line" data-project-card data-tags={stack.join('|')}>
+  <a
+    href={href}
+    aria-label={`Read the ${title} case study`}
+    class="group grid grid-cols-[120px_minmax(0,1fr)] items-center gap-5 py-6 text-ink no-underline hover:no-underline sm:grid-cols-[120px_minmax(0,1fr)_auto] sm:gap-6"
+  >
+    <span class="block h-[120px] w-[120px] shrink-0 overflow-hidden border border-line bg-surface" aria-hidden="true">
+      {cover ? (
+        <Picture
+          src={cover}
+          formats={['avif', 'webp']}
+          widths={[240, 360]}
+          sizes="120px"
+          alt=""
+          class="h-full w-full object-cover"
+          loading={featured ? 'eager' : 'lazy'}
+          fetchpriority={featured ? 'high' : undefined}
+          decoding="async"
+        />
+      ) : (
+        <span class="flex h-full items-center justify-center p-3 font-display text-xl">{title}</span>
+      )}
+    </span>
+
+    <span class="min-w-0">
+      <h3 class="font-display text-2xl leading-tight group-hover:underline group-hover:decoration-accent group-hover:underline-offset-4">
+        {title}
+      </h3>
+      <span class="mt-1 block text-muted">{tagline}</span>
+      <span class="mt-2 block text-sm text-muted">{stack.join(', ')}</span>
+      {coverAlt ? <span class="sr-only">{coverAlt}</span> : null}
+    </span>
+
+    <span class="col-span-2 text-sm text-muted sm:col-span-1 sm:whitespace-nowrap">{timeframe}</span>
+  </a>
+</article>

@@ -1,23 +1,51 @@
 ---
+import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import ButtonLink from '../components/ButtonLink.astro';
+import MetricGrid from '../components/MetricGrid.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import { getFeatured, getPublishedProjects, sortProjects } from '../lib/project-utils';
+import { principles } from '../data/principles';
 import { site } from '../data/site';
+
+const allProjects = await getCollection('projects', ({ data }) => !data.draft);
+const published = getPublishedProjects(allProjects);
+const ordered = sortProjects(published);
+// getFeatured is undefined when nothing is flagged featured; promote the
+// first sorted project instead of dropping the section, and keep it out
+// of `more` so it never appears twice.
+const featured = getFeatured(published) ?? ordered[0];
+const more = ordered.filter((project) => project.id !== featured?.id).slice(0, 2);
 ---
 
-<BaseLayout>
+<BaseLayout title={site.defaultTitle} description={site.defaultDescription}>
   <section class="hero">
     <div class="container-page">
       <h1 class="hero-reveal">
         <span class="hero-display">I build full-stack products and own what happens after deploy.</span>
-        <span class="hero-name">Mukesh Kumar</span>
+        <span class="hero-name">{site.name} — Full-stack developer</span>
       </h1>
+
       <div class="hero-readout">
         <div class="hero-intro">
           <p class="prose">
             I'm {site.name}, a {site.role} in {site.location}. I design and ship full-stack
             products: React and Node on top, Postgres policies and background audio underneath.
           </p>
+          <div class="mt-8 flex flex-wrap gap-3">
+            {featured && (
+              <ButtonLink href={`/projects/${featured.id}/`}>
+                Explore the {featured.data.title} case study
+              </ButtonLink>
+            )}
+            <ButtonLink href={site.resume} variant="secondary">
+              Download résumé
+            </ButtonLink>
+          </div>
         </div>
-        <dl class="fact-table">
+
+        <dl class="fact-table" aria-label="At a glance">
           <div>
             <dt>Currently</dt>
             <dd>Song, an installable music PWA</dd>
@@ -36,6 +64,113 @@ import { site } from '../data/site';
           </div>
         </dl>
       </div>
+    </div>
+  </section>
+
+  <section class="container-page py-14" aria-labelledby="work-title">
+    <SectionHeading
+      id="work-title"
+      title="Selected work"
+      description="One product examined end to end, with the problem, the architecture, and the failure modes that shaped it."
+    />
+    {featured ? (
+      <div class="mt-10">
+        <ProjectCard project={featured} featured />
+        <MetricGrid metrics={featured.data.metrics} class="border-t-0" />
+        <div class="border-b border-line"></div>
+      </div>
+    ) : (
+      <p class="mt-8 text-muted">More case studies are in progress.</p>
+    )}
+    {more.length > 0 && (
+      <div class="border-b border-line">
+        {more.map((project) => <ProjectCard project={project} />)}
+      </div>
+    )}
+    <p class="mt-6">
+      <a href="/projects/">View all projects</a>
+    </p>
+  </section>
+
+  <section class="container-page py-14" aria-labelledby="working-notes-title">
+    <SectionHeading id="working-notes-title" title="Working notes" />
+    <ul class="mt-10 border-b border-line">
+      {principles.map((principle) => (
+        <li class="grid gap-2 border-t border-line py-6 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] sm:gap-10">
+          <h3 class="font-display text-2xl leading-tight">{principle.title}</h3>
+          <p class="max-w-[68ch] text-muted">{principle.body}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section id="about" class="container-page py-14" aria-labelledby="about-title">
+    <SectionHeading id="about-title" title="About" />
+    <div class="mt-10 grid gap-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
+      <div class="prose">
+        <p>
+          I'm a Computer Science undergraduate at St. Martin's Engineering College in
+          Hyderabad, expected to graduate in 2027. I learn by building complete products:
+          Song started as a question about whether a browser music player could feel
+          native, and became a full-stack exercise in auth, background audio, offline
+          caching, and database security.
+        </p>
+        <p>
+          I care about interfaces that stay fast under real network conditions, APIs that
+          fail predictably, and deployments that are boring to operate. I use AI-assisted
+          development to move quickly, but I own the architecture, the debugging, and the
+          tradeoffs.
+        </p>
+      </div>
+      <div>
+        <dl>
+          <div class="border-t border-line py-4">
+            <dt class="label">Education</dt>
+            <dd class="mt-1 font-medium">B.Tech, Computer Science and Engineering</dd>
+            <dd class="text-muted">St. Martin's Engineering College</dd>
+            <dd class="text-muted">Expected 2027</dd>
+            <dd class="text-muted">CGPA 8.34</dd>
+          </div>
+          <div class="border-t border-line py-4">
+            <dt class="label">Frontend</dt>
+            <dd class="mt-1 text-muted">React, Tailwind CSS, Zustand, Vite</dd>
+          </div>
+          <div class="border-t border-line py-4">
+            <dt class="label">Backend</dt>
+            <dd class="mt-1 text-muted">Node.js, Express, REST, JWT</dd>
+          </div>
+          <div class="border-t border-line py-4">
+            <dt class="label">Data</dt>
+            <dd class="mt-1 text-muted">PostgreSQL, Supabase, RLS, MySQL</dd>
+          </div>
+          <div class="border-y border-line py-4">
+            <dt class="label">Platform</dt>
+            <dd class="mt-1 text-muted">Cloudflare Pages, Render, Git</dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact" class="container-page py-14" aria-labelledby="contact-title">
+    <SectionHeading id="contact-title" title="Contact" />
+    <p class="mt-8 font-display text-3xl leading-tight sm:text-4xl">
+      Hiring for a 2027 internship?
+    </p>
+    <p class="mt-4 max-w-[68ch] text-lg leading-8 text-muted">
+      I'm looking for a software engineering internship where I can work across the stack
+      and ship to real users. Email is the fastest way to reach me.
+    </p>
+    <div class="mt-8 flex flex-wrap gap-3">
+      <ButtonLink href={`mailto:${site.email}`} ariaLabel={`Email me at ${site.email}`}>
+        Email Mukesh
+      </ButtonLink>
+      <ButtonLink href={site.resume} variant="secondary">
+        Download résumé
+      </ButtonLink>
+      <ButtonLink href={site.github} variant="secondary" external>
+        GitHub
+      </ButtonLink>
     </div>
   </section>
 </BaseLayout>

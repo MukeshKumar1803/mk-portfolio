@@ -3,9 +3,10 @@ interface Props {
   href: string;
   variant?: 'primary' | 'secondary';
   external?: boolean;
+  ariaLabel?: string;
 }
 
-const { href, variant = 'primary', external = false } = Astro.props;
+const { href, variant = 'primary', external = false, ariaLabel } = Astro.props;
 const isExternal = external || /^https?:\/\//.test(href);
 ---
 
@@ -14,6 +15,7 @@ const isExternal = external || /^https?:\/\//.test(href);
   class:list={['btn', variant === 'primary' ? 'btn--primary' : 'btn--secondary']}
   target={isExternal ? '_blank' : undefined}
   rel={isExternal ? 'noopener noreferrer' : undefined}
+  aria-label={ariaLabel}
 >
   <slot />
 </a>
