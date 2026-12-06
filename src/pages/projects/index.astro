@@ -1,0 +1,68 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import { collectTags, getPublishedProjects, sortProjects } from '../../lib/project-utils';
+import { site } from '../../data/site';
+
+const allProjects = await getCollection('projects', ({ data }) => !data.draft);
+const projects = sortProjects(getPublishedProjects(allProjects));
+const tags = collectTags(projects);
+const description =
+  'Complete products and engineering case studies: React, Node.js, PostgreSQL, and Cloudflare.';
+---
+
+<BaseLayout title={`Projects | ${site.name}`} description={description}>
+  <section class="container-page py-14">
+    <h1 class="font-display text-[clamp(2.75rem,6vw,4.5rem)] leading-[1.02] tracking-[-0.01em]">
+      Projects
+    </h1>
+    <p class="mt-4 max-w-2xl text-lg leading-8 text-muted">
+      Complete products, not tutorials. Each case study covers the problem, the
+      architecture, the failure modes, and what I would change.
+    </p>
+
+    <div class="mt-10" data-project-filter>
+      <p id="filter-label" class="label">Filter by stack</p>
+      <div
+        class="mt-3 flex flex-wrap gap-2"
+        role="group"
+        aria-labelledby="filter-label"
+      >
+        <button
+          type="button"
+          data-filter="all"
+          aria-pressed="true"
+          class="btn btn--secondary aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-paper"
+        >
+          All
+        </button>
+        {tags.map((tag) => (
+          <button
+            type="button"
+            data-filter={tag}
+            aria-pressed="false"
+            class="btn btn--secondary aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-paper"
+          >
+            {tag}
+          </button>
+        ))}
+      </div>
+      <p class="mt-4 text-sm text-muted" aria-live="polite" data-project-count>
+        {projects.length} project{projects.length === 1 ? '' : 's'}
+      </p>
+    </div>
+
+    <div class="mt-8 border-b border-line">
+      {projects.map((project) => <ProjectCard project={project} />)}
+    </div>
+
+    <p class="mt-8 text-muted" hidden data-empty-state>
+      No projects use that stack yet.
+    </p>
+  </section>
+</BaseLayout>
+
+<script>
+  import '../../scripts/project-filter';
+</script>
