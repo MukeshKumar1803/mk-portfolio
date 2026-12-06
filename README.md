@@ -4,6 +4,24 @@ Static, recruiter-ready portfolio site. Astro 5 + TypeScript + Tailwind CSS 4,
 MDX content collections, self-hosted fonts, no client-side framework, no third-party
 scripts. Deploys to Cloudflare Pages as a static `dist/` bundle.
 
+The home page is a single-page scroll restyled to mirror a reference portfolio's
+layout and visual language in our own code and with our own data: fixed top
+navbar, rose accent (`rose-500`/`rose-600`, `rose-400` in dark mode),
+class-based light/dark mode, rounded shadowed cards, tech pills, and inline
+SVG icons. Sections in order: Hero, About, Skills, Education &
+Certifications (anchor `id="experience"` — no employment is claimed),
+Projects, Contact. Case-study routes (`/projects/<slug>/`), SEO/JSON-LD,
+security headers, and the no-iframe rule are retained. See
+`docs/design/DIRECTION.md` (the current authoritative visual spec) and
+`docs/superpowers/specs/2026-12-06-portfolio-restyle-design.md` for the
+restyle design. The reference repository tracks no license (all rights
+reserved): no code, copy, or assets were copied from it — only its layout
+and visual language were reimplemented, with our own content. If Lucide or
+Simple Icons assets are ever vendored, their attribution NOTICE must be kept
+with them; the site currently uses generic inline SVG glyphs drawn in our
+own code. The contact form composes a `mailto:` in the visitor's mail app —
+there is no EmailJS, no backend, and no fake "message sent" claim.
+
 ## Requirements
 
 - Node `>=22.17.1` (see `.nvmrc`; run `nvm use`). Node `>=22.22.1` is preferred
@@ -20,15 +38,40 @@ npm run dev          # http://localhost:4321
 
 ## Verify
 
+On Windows, run npm through `cmd /c` (for example `cmd /c npm run test:lighthouse`):
+PowerShell can otherwise surface `npm.ps1` `NativeCommandError` noise for npm
+scripts. Run the full gate in order and report each result as observed —
+do not claim a gate passes without a fresh run. For Playwright, use
+`npx playwright test` (or the `test:e2e` script, which builds first); do not
+use `npm run test:e2e -- --grep ...`.
+
 ```powershell
-npm run check        # astro sync + astro check (0 errors/warnings)
-npm test             # vitest unit tests
-npm run build        # astro sync && astro check && astro build
-npm run test:e2e     # build + Playwright (installs browsers separately: npx playwright install chromium)
-npm run test:a11y    # Playwright + axe accessibility scan
-npm run test:lighthouse
-npm run check:links  # linkinator on ./dist
+cmd /c npm ci
+cmd /c npm run check        # astro sync + astro check (0 errors/warnings)
+cmd /c npm test             # vitest unit tests
+cmd /c npm run test:e2e     # build + Playwright (installs browsers separately: npx playwright install chromium)
+cmd /c npm run build        # astro sync && astro check && astro build
+cmd /c npm run test:lighthouse
+cmd /c npm run check:links  # linkinator on ./dist
+npm run test:a11y           # Playwright + axe accessibility scan (also part of the e2e suite)
 ```
+
+Latest full-gate run for the restyle (2026-12-06, Task 12): `npm ci`,
+`npm run check` (0 errors, 0 warnings, 1 hint), `npm test` (18 passed),
+`npm run test:e2e` (82 passed, which includes the axe accessibility scans),
+`npm run build`, and `npm run check:links` (31 links) passed.
+`npm run test:lighthouse` **failed** (exit 1): cumulative layout shift
+0.1153372115581582 on `/projects/` against a `<= 0.05` assertion, reproduced
+identically on a second run. That failure is open — see
+`docs/verification/REVIEW_FINDINGS.md`. Do not describe Lighthouse as passing
+for the restyle until a fresh run shows it green.
+
+Verification limits: the model driving this work cannot visually verify
+screenshots or pixels. The restyle was verified through CSS/DOM assertions
+in the Playwright suite (tokens, classes, structure, dark mode, reduced
+motion), axe accessibility scans, horizontal-overflow checks at
+375/768/1280px, Lighthouse, and the unit tests — not by looking at rendered
+pages. Treat pixel-level fidelity as unverified by eye.
 
 Set `PUBLIC_SITE_URL` to override the canonical origin (default
 `https://mukesh-portfolio.pages.dev`). An empty value is treated as unset.
@@ -40,8 +83,11 @@ Set `PUBLIC_SITE_URL` to override the canonical origin (default
   entries are excluded from output. `links` are http(s) only. `demo.mode` is
   `video`, `screenshots`, `iframe`, or `link-only`; no page renders an iframe.
 - Site data: `src/data/site.ts`. Real identity, no fabricated metrics.
-- Certifications: `src/data/certifications.ts`, rendered in the home About
-  section. Add only verified entries, with their exact dates.
+- Certifications: `src/data/certifications.ts`, rendered in the home
+  Education & Certifications section (`id="experience"`) and the About
+  certifications card. Add only verified entries, with their exact dates.
+  The `experience` anchor is the reference's slot name; the section claims
+  education and certifications only, never employment.
 
 ## Add a project
 
@@ -68,6 +114,24 @@ collection.
 - Do not iframe the Song app; its headers block framing.
 - Do not fabricate screenshots, metrics, or links. A local-only project uses
   `demo.mode: link-only` with an honest note and `links: {}`.
+- No fake media: no fabricated portrait (the hero uses the generated `MK`
+  monogram), screenshots, video, logos, or metrics. Project covers are the
+  generated `cover.webp` plates, placeholders for real media — never
+  presented as screenshots.
+- No copied assets: the reference portfolio tracks no license (all rights
+  reserved), so take no verbatim code, copy, or assets from it. Mirror its
+  layout and visual language only, with our own data. Keep attribution
+  NOTICE files with any vendored icon set.
+- No EmailJS: the contact form composes a `mailto:` (no backend, no fake
+  delivery/success claim). Social/contact links render only when they exist
+  in the data (Email, GitHub); do not invent profiles, employers, or demo /
+  source links.
+- Honesty: evidenced skills, facts, and metrics only; sentence-case labels;
+  mark planned/aspirational items as intent, not shipped fact.
+- Legacy hero classes from the superseded direction (`.hero`,
+  `.hero-display`, `.hero-name`, `.hero-readout`, `.hero-intro`,
+  `.fact-table`, `.hero-reveal`) are removed. `.hero-enter` in
+  `Hero.astro` is the current entrance-animation class, not a legacy class.
 - Keep the planning pack in `docs/superpowers/`; `IMPLEMENTATION_NOTES.md`
   wins where it conflicts with the plan.
 
@@ -126,6 +190,10 @@ screenshots or tour video are available. When capturing media:
   override once native Rollup is permitted. Tracked in
   `docs/verification/REVIEW_FINDINGS.md`.
 - `.wrangler/` and `.dev.vars` are ignored; never commit secrets.
+- Windows npm: PowerShell may report `npm.ps1` `NativeCommandError` for npm
+  scripts. Run gates as `cmd /c npm <script>` (notably
+  `cmd /c npm run test:lighthouse`), and use `npx playwright test` rather
+  than `npm run test:e2e -- --grep`.
 
 ## Deployment
 

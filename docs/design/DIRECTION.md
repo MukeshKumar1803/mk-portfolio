@@ -333,6 +333,22 @@ and the gray/rose token pairing — reimplemented in Astro/Tailwind 4
 with our data. This adoption overrides the superseded direction's
 "rows, not cards / no pills / no shadows" stance.
 
+## Legacy classes and verification limits
+
+- The superseded direction's hero classes (`.hero`, `.hero-display`,
+  `.hero-name`, `.hero-readout`, `.hero-intro`, `.fact-table`,
+  `.hero-reveal`) are removed and must not be reintroduced.
+  `.hero-enter` in `Hero.astro` is the current entrance-animation class
+  (with its reduced-motion reset), not a legacy class.
+- The model working on this restyle cannot visually verify screenshots or
+  pixels. Fidelity is therefore verified through CSS/DOM assertions in the
+  Playwright suite, axe accessibility scans, horizontal-overflow checks at
+  375/768/1280px, Lighthouse, and unit tests — never by claiming a visual
+  inspection that did not happen. Gate results (including failures) are
+  recorded in `docs/verification/REVIEW_FINDINGS.md`; as of the Task 12
+  run (2026-12-06) Lighthouse fails on CLS for `/projects/` and stays an
+  open finding there until a fresh run passes.
+
 ## Asset implications
 
 - Hero media is the generated typographic monogram (no photo to source).

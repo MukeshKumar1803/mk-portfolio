@@ -50,3 +50,46 @@ fix is committed and verified.
 - blockquote rule → `var(--line)` or 1px ink, not accent. 
 - Replace hardcoded `2px` border-radius with `var(--radius-control)`. 
 - `.container-page` centering vs DIRECTION "left aligned, never centered" — confirm intent.
+
+## Restyle full gate (Task 12, 2026-12-06, fresh runs, Windows `cmd /c`)
+
+Evidence for the restyle (`feat/portfolio` @ Task 11). On Windows npm goes
+through `cmd /c`: PowerShell otherwise surfaces `npm.ps1`
+`NativeCommandError` noise. Playwright was run via `npm run test:e2e`
+(build + `playwright test`), not `npm run test:e2e -- --grep`.
+
+| Command | Result |
+| --- | --- |
+| `cmd /c npm ci` | Passed: `added 843 packages, and audited 850 packages`. `EBADENGINE` warnings: `sitemap@10.0.0` requires Node `>=22.22.1`, `undici@8.14.1` requires `>=22.19.0`; current Node v22.17.1 / npm 11.11.0. |
+| `cmd /c npm run check` | Passed: `Result (64 files): 0 errors, 0 warnings, 1 hint` (hint: unused `esc`, `tools/generate-brand-assets.mjs:35`, ts6133). |
+| `cmd /c npm test` | Passed: 2 test files, 18 tests. |
+| `cmd /c npm run test:e2e` | Passed: 82 tests (build included; axe a11y scans are in this suite). |
+| `cmd /c npm run build` | Passed: 5 pages built. |
+| `cmd /c npm run test:lighthouse` | **Failed (exit 1), twice, identical:** CLS `0.1153372115581582` on `/projects/` vs `<= 0.05` assertion. See open finding R1 below. |
+| `cmd /c npm run check:links` | Passed: `Successfully scanned 31 links`. |
+
+| # | Sev | File | Finding | Owner | Status |
+| --- | --- | --- | --- | --- | --- |
+| R1 | major | Lighthouse CI (`/projects/`) | `cumulative-layout-shift` 0.1153372115581582 exceeds the configured `<= 0.05` assertion; `npm run test:lighthouse` exits 1 (reproduced identically on a second fresh run, 2026-12-06). The restyle docs task does not fix code. | next fix task | open |
+
+Restyle documentation notes (this task):
+
+- Visual language is now the reference-derived rose/dark system with
+  cards/pills/shadows/icons (`docs/design/DIRECTION.md`); the superseded
+  operations-manual directions above (left rail, rows-not-cards, no-pill /
+  no-shadow bans, `.card`/`.tag` "do not exist" notes) no longer apply.
+- `experience` (`id="experience"`) is labelled Education & Certifications;
+  no employment is claimed. Legacy hero classes (`.hero`, `.hero-display`,
+  `.hero-name`, `.hero-readout`, `.hero-intro`, `.fact-table`,
+  `.hero-reveal`) are removed; `.hero-enter` is the current entrance class.
+- No fake media (generated `MK` monogram and `cover.webp` plates only,
+  `link-only` demos; README media-capture steps unchanged), no EmailJS
+  (`mailto:` compose, no fake delivery), no copied assets (reference tracks
+  no license — all rights reserved; layout/tokens reimplemented in our own
+  code; generic inline SVG icons, NOTICE required if an icon set is ever
+  vendored). Kept: no-iframe, security headers, SEO/JSON-LD.
+- The model cannot visually verify screenshots or pixels. Verification is
+  CSS/DOM assertions, axe, horizontal-overflow checks at 375/768/1280px,
+  Lighthouse, and unit/e2e tests — not visual inspection. Lighthouse is
+  currently **red** (R1), so do not claim it as passing evidence until a
+  fresh run is green.

@@ -60,44 +60,105 @@ green, to prove the multi-project content model. Do not add it earlier.
 
 ## 6. Verification gates
 
-Every work package ends with:
+Every work package ends with the full gate, run fresh — no claim without a
+fresh run. On Windows use `cmd /c npm ...`: PowerShell can otherwise surface
+`npm.ps1` `NativeCommandError` noise for npm scripts. For Playwright use
+`npx playwright test` (or `npm run test:e2e`, which builds first); do not use
+`npm run test:e2e -- --grep`.
 
 ```powershell
-npm run check
-npm test
-npm run build
-npm run test:e2e
+cmd /c npm ci
+cmd /c npm run check
+cmd /c npm test
+cmd /c npm run test:e2e
+cmd /c npm run build
+cmd /c npm run test:lighthouse
+cmd /c npm run check:links
 ```
 
 A package is not done while any of these fail, except the deliberately-red E2E tests
 described by the plan's TDD sequence (the plan says which task turns them green).
 
-## 7. Visual direction (supersedes plan styling)
+Task 12 restyle gate (2026-12-06, fresh runs): `npm ci` passed (with
+`EBADENGINE` warnings — Node v22.17.1 vs `sitemap@10` requiring `>=22.22.1`
+and `undici@8` requiring `>=22.19.0`); `npm run check` passed (0 errors,
+0 warnings, 1 hint: unused `esc` in `tools/generate-brand-assets.mjs`);
+`npm test` passed (18 tests, 2 files); `npm run test:e2e` passed (82 tests,
+including the axe accessibility scans); `npm run build` passed (5 pages);
+`npm run check:links` passed (31 links). `npm run test:lighthouse`
+**failed** (exit 1) twice with the identical result: CLS
+0.1153372115581582 on `/projects/` against a `<= 0.05` assertion. That
+failure stays open in `docs/verification/REVIEW_FINDINGS.md`; the docs task
+did not fix code, and Lighthouse must not be reported as passing until a
+fresh run is green.
 
-`docs/design/DIRECTION.md` is the authoritative visual spec. It was written after
-applying Anthropic's `frontend-design` skill (copied to `.opencode/skills/` and
-`docs/skills/`, Apache-2.0) and it deliberately replaces the plan's palette,
-typography, and card patterns, which contained named AI-slop tells.
+Verification limits: the model cannot visually verify screenshots or
+pixels. Restyle verification is CSS/DOM assertions in the Playwright suite,
+axe scans, horizontal-overflow checks at 375/768/1280px, Lighthouse, and
+unit tests — not visual inspection of rendered pages.
 
-Where they conflict:
+## 7. Visual direction — SUPERSEDED by the 2026-12-06 restyle (see §9)
 
-- Palette: cool fog `#EDEFF2` + ultramarine `#1D33C4`, not cream + terracotta.
-- Type: Instrument Serif + Instrument Sans, not Syne + Outfit.
-- Layout: a 160px desktop navigation rail, project rows and ruled tables, not a
-  centered hero with a rounded card kit.
-- Bans: tracked all-caps eyebrows, pill/chip kits, middle-dot meta strings, shadows,
-  gradients, glassmorphism, arrow glyphs on every link, numbered 01/02/03 markers,
-  per-section fade-ups.
+The content formerly in this section (the cool-fog/ultramarine "operations
+manual" direction, left rail, project rows, and its bans on pills, shadows,
+and cards) is **superseded in full** by the reference-derived restyle.
+`docs/design/DIRECTION.md` was rewritten accordingly (Task 1,
+`docs: rewrite visual direction`), and §9 below records the current
+amendments. Where §7's old text and §9 conflict, §9 and `DIRECTION.md` win.
+Do not implement against the old palette, rail, row layout, or bans.
 
-The plan's interfaces (component props, schema functions, routes, tests) still hold.
-Restyle around them; do not silently reintroduce the old tokens.
-
-Brand assets must be regenerated from `tools/generate-brand-assets.mjs` with the
-direction's palette. The Song cover is a paper-ground plate with an ultramarine arc,
-not the earlier dark card.
+Retained from this section: the `frontend-design` skill copied to
+`.opencode/skills/` and `docs/skills/` remains Apache-2.0 (see its
+`LICENSE.txt`); the plan's interfaces (component props, schema functions,
+routes, tests) still hold. Brand assets, if regenerated from
+`tools/generate-brand-assets.mjs`, must follow the current rose/gray tokens
+in `DIRECTION.md`, not the old ultramarine palette.
 
 ## 8. Résumé asset
 
 The real PDF is stored at `public/resume/Mukesh-Kumar-Resume.pdf` and is linked from
-the rail, footer, and `site.resume`. Keep that path stable so the deployment runbook
-and any printed links stay valid.
+the navbar/about sections, footer, and `site.resume`. Keep that path stable so the
+deployment runbook and any printed links stay valid.
+
+## 9. Restyle amendments (2026-12-06) — supersede §7 styling
+
+Design: `docs/superpowers/specs/2026-12-06-portfolio-restyle-design.md`;
+plan: `docs/superpowers/plans/2026-12-06-portfolio-restyle-plan.md`;
+current visual spec: `docs/design/DIRECTION.md`. The home page now mirrors
+the reference portfolio's layout and visual language in our own code:
+fixed top navbar, single-page sections (`hero`, `about`, `skills`,
+`experience`, `projects`, `contact`), rose accent with class-based dark
+mode, rounded shadowed cards, tech pills, and inline SVG icons.
+
+- **Provenance / no copied assets:** the reference repository tracks no
+  license (all rights reserved). Take **no** verbatim code, copy, or assets
+  (name, bio, résumé, avatar, logos, project images, EmailJS keys, social
+  profiles) from it. Reimplement equivalent structure/tokens with our own
+  data. Icons are generic inline SVG glyphs (`aria-hidden`, labels carry
+  meaning); if Lucide or Simple Icons assets are ever vendored, keep their
+  attribution NOTICE with them.
+- **No EmailJS:** the contact form composes a `mailto:` in the visitor's
+  mail app. No backend, no EmailJS keys, no fake "message sent" claim.
+- **`experience` → Education & Certifications:** the nav slot and section
+  keep `id="experience"` but are labelled Education & Certifications and
+  contain only real education/certifications — no employment is claimed.
+- **No fake media (extends §2):** hero avatar is the generated typographic
+  `MK` monogram (no fabricated portrait); project covers are generated
+  `cover.webp` plates, never presented as screenshots; demos stay
+  `link-only` until real media exists. README "Demo media" capture steps
+  are unchanged and still apply.
+- **Kept:** no iframes / no embedded video players, security headers
+  (`public/_headers`), SEO/JSON-LD/canonical URLs, case-study routes,
+  static Cloudflare deploy, accessibility (keyboard, focus, skip link,
+  `prefers-reduced-motion`), and the honesty rules (evidenced skills and
+  metrics only, sentence case, real links only — `Live demo`/`Source`
+  render only when a real link exists).
+- **Legacy hero classes removed:** `.hero`, `.hero-display`, `.hero-name`,
+  `.hero-readout`, `.hero-intro`, `.fact-table`, and `.hero-reveal` no
+  longer ship (asserted in `tests/e2e/restyle-sweep.spec.ts`). `.hero-enter`
+  in `Hero.astro` is the current entrance-animation class and stays.
+- **Verification limits:** the model cannot visually verify screenshots or
+  pixels. The restyle is verified via CSS/DOM assertions, axe, overflow
+  checks at 375/768/1280px, Lighthouse, and unit/e2e tests — not by eye.
+  The Task 12 gate result (including the open Lighthouse CLS failure on
+  `/projects/`) is recorded in §6 and `docs/verification/REVIEW_FINDINGS.md`.
