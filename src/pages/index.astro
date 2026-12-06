@@ -6,6 +6,7 @@ import MetricGrid from '../components/MetricGrid.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import SectionHeading from '../components/SectionHeading.astro';
 import { getFeatured, getPublishedProjects, sortProjects } from '../lib/project-utils';
+import { certifications } from '../data/certifications';
 import { principles } from '../data/principles';
 import { site } from '../data/site';
 
@@ -149,6 +150,18 @@ const more = ordered.filter((project) => project.id !== featured?.id).slice(0, 2
           </div>
         </dl>
       </div>
+    </div>
+
+    <div class="mt-12">
+      <h3 class="label">Certifications</h3>
+      <ul class="mt-2 border-b border-line">
+        {certifications.map((certification) => (
+          <li class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-t border-line py-4">
+            <span class="font-medium">{certification.name}</span>
+            <span class="text-muted">{certification.date}</span>
+          </li>
+        ))}
+      </ul>
     </div>
   </section>
 
