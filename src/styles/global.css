@@ -4,44 +4,92 @@
 @import "@fontsource/instrument-sans/latin-600.css";
 @import "tailwindcss";
 
+/*
+ * Keep docs out of Tailwind's automatic source detection: the plan docs
+ * contain example utility strings (including a bracketed gradient utility)
+ * that would otherwise be emitted as unused CSS.
+ */
+@source not "../../docs";
+
+/* Class-based dark mode: `dark:` utilities key off `.dark` on <html>. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
   --font-display: "Instrument Serif", Georgia, serif;
   --font-sans: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
   --radius-control: 2px;
+
+  /* Rose accent scale */
+  --color-rose-100: #ffe4e6;
+  --color-rose-400: #fb7185;
+  --color-rose-500: #f43f5e;
+  --color-rose-600: #e11d48;
+
+  /* Gray scale */
+  --color-gray-50: #f9fafb;
+  --color-gray-100: #f3f4f6;
+  --color-gray-200: #e5e7eb;
+  --color-gray-400: #9ca3af;
+  --color-gray-500: #6b7280;
+  --color-gray-600: #4b5563;
+  --color-gray-700: #374151;
+  --color-gray-800: #1f2937;
+  --color-gray-900: #111827;
+  --color-gray-950: #030712;
 }
 
 @theme inline {
   --color-paper: var(--paper);
   --color-surface: var(--surface);
+  --color-surface-deep: var(--surface-deep);
   --color-ink: var(--ink);
   --color-muted: var(--muted);
   --color-line: var(--line);
   --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-text: var(--accent-text);
   --color-accent-soft: var(--accent-soft);
+  --color-on-accent: var(--on-accent);
 }
 
+/*
+ * Light tokens. Legacy names (paper/surface/ink/muted/line/accent) map onto
+ * the rose/gray system so existing markup keeps working:
+ * page `bg-white`, ink `text-gray-900`, rules `border-gray-200`,
+ * raised surface `bg-gray-50`.
+ */
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
 
-  --paper: #edeff2;
-  --surface: #f7f8fa;
-  --ink: #0d1117;
-  --muted: #59626c;
-  --line: #c4cad1;
-  --accent: #1d33c4;
-  --accent-soft: #dee3ff;
+  --paper: #ffffff;
+  --surface: #f9fafb;
+  --surface-deep: #f3f4f6;
+  --ink: #111827;
+  /* Gray-600 step for muted text so it passes AA on rose-100 soft fills. */
+  --muted: #4b5563;
+  --line: #e5e7eb;
+  --accent: #f43f5e;
+  --accent-hover: #e11d48;
+  --accent-text: #e11d48;
+  --accent-soft: #ffe4e6;
+  --on-accent: #ffffff;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --paper: #0a0d11;
-    --surface: #11151b;
-    --ink: #e9ecf0;
-    --muted: #9aa4af;
-    --line: #232a32;
-    --accent: #8c9bff;
-    --accent-soft: #171f3d;
-  }
+/* Dark tokens (class-based; the theme script in Task 3 adds `.dark`). */
+.dark {
+  color-scheme: dark;
+
+  --paper: #111827;
+  --surface: #1f2937;
+  --surface-deep: #030712;
+  --ink: #f3f4f6;
+  --muted: #9ca3af;
+  --line: #374151;
+  --accent: #fb7185;
+  --accent-hover: #f43f5e;
+  --accent-text: #fb7185;
+  --accent-soft: #4c0519;
+  --on-accent: #030712;
 }
 
 @layer base {
@@ -72,6 +120,7 @@
     overflow-wrap: anywhere;
   }
 
+  /* scroll-mt-20: anchored sections clear the fixed top nav (pt-20 on main). */
   [id] {
     scroll-margin-top: 5rem;
   }
@@ -87,7 +136,7 @@
   }
 
   a {
-    color: var(--accent);
+    color: var(--accent-text);
   }
 
   a:hover,
@@ -109,20 +158,20 @@
 }
 
 @layer components {
+  /*
+   * Page container: `max-w-7xl mx-auto px-4 md:px-10`.
+   * Sections opt into `max-w-6xl` / `max-w-5xl` utilities directly.
+   */
   .container-page {
-    width: min(100% - 3rem, 75rem);
+    width: 100%;
+    max-width: 80rem;
     margin-inline: auto;
+    padding-inline: 1rem;
   }
 
   @media (min-width: 768px) {
     .container-page {
-      width: min(100% - 5rem, 75rem);
-    }
-  }
-
-  @media (min-width: 1024px) {
-    .container-page {
-      width: min(100% - 8rem, 75rem);
+      padding-inline: 2.5rem;
     }
   }
 
@@ -185,7 +234,7 @@
   }
 
   .prose a {
-    color: var(--accent);
+    color: var(--accent-text);
     text-decoration: underline;
     text-decoration-thickness: 1px;
     text-underline-offset: 0.18em;
@@ -306,6 +355,55 @@
     border-color: var(--ink);
   }
 
+  /* Reference-style card: rounded-xl, shadow-md -> hover:shadow-xl + scale. */
+  .card {
+    @apply rounded-xl border border-gray-200 bg-white text-gray-900 shadow-md transition duration-300 hover:scale-105 hover:shadow-xl dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100;
+    min-width: 0;
+  }
+
+  /* Tech/skill pill: rounded-full, rose-100 bg with rose-600 text. */
+  .pill {
+    @apply inline-flex max-w-full items-center gap-1.5 rounded-full bg-rose-100 px-3 py-1 text-sm font-medium text-rose-600 dark:bg-rose-950 dark:text-rose-400;
+    overflow-wrap: anywhere;
+  }
+
+  /* Primary rose action: rose-500, rose-600 on hover. */
+  .btn-rose {
+    @apply inline-flex min-h-11 items-center justify-center rounded-lg bg-rose-500 px-5 py-2.5 font-medium text-white transition-colors duration-300 hover:bg-rose-600 dark:bg-rose-400 dark:text-gray-950 dark:hover:bg-rose-500;
+    text-decoration: none;
+  }
+
+  .btn-rose:hover,
+  .btn-rose:focus-visible {
+    text-decoration: none;
+  }
+
+  /* Rose outline action on transparent ground. */
+  .btn-rose-outline {
+    @apply inline-flex min-h-11 items-center justify-center rounded-lg border border-rose-500 bg-transparent px-5 py-2.5 font-medium text-rose-600 transition-colors duration-300 hover:bg-rose-500 hover:text-white dark:border-rose-400 dark:text-rose-400 dark:hover:bg-rose-400 dark:hover:text-gray-950;
+    text-decoration: none;
+  }
+
+  .btn-rose-outline:hover,
+  .btn-rose-outline:focus-visible {
+    text-decoration: none;
+  }
+
+  /* Soft rose action: rose-100 ground with rose-600 text. */
+  .btn-rose-soft {
+    @apply inline-flex min-h-11 items-center justify-center rounded-lg bg-rose-100 px-5 py-2.5 font-medium text-rose-600 transition-colors duration-300 hover:bg-rose-200 dark:bg-rose-950 dark:text-rose-400 dark:hover:bg-rose-900;
+    text-decoration: none;
+  }
+
+  .btn-rose-soft:hover,
+  .btn-rose-soft:focus-visible {
+    text-decoration: none;
+  }
+
+  .sr-only {
+    @apply sr-only;
+  }
+
   .skip-link {
     @apply sr-only;
   }
@@ -322,7 +420,7 @@
     overflow: visible;
     clip: auto;
     white-space: normal;
-    border-radius: var(--radius-control);
+    border-radius: 0.5rem;
     background: var(--ink);
     color: var(--paper);
     font-size: 0.95rem;
@@ -363,6 +461,10 @@
   @media (prefers-reduced-motion: reduce) {
     .hero-reveal {
       animation: none;
+    }
+
+    .card:hover {
+      transform: none;
     }
   }
 }
