@@ -2,6 +2,13 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ButtonLink from '../components/ButtonLink.astro';
 import { site } from '../data/site';
+
+/**
+ * 404: rose/dark restyle in the site tokens — centered sans-bold heading
+ * with the rose accent span (no `.eyebrow`, no serif display), muted
+ * gray copy, and the shared rose actions. Contracts kept: `noindex`,
+ * H1 "Page not found", Back to home `/`, Browse projects `/projects/`.
+ */
 ---
 
 <BaseLayout
@@ -9,17 +16,19 @@ import { site } from '../data/site';
   description="The page you requested does not exist."
   noindex
 >
-  <section class="container-page py-20 sm:py-28">
+  <section class="mx-auto w-full max-w-3xl px-6 py-20 text-center sm:py-28">
     <h1
-      class="font-display text-[clamp(2.75rem,6vw,4.5rem)] leading-[1.02] tracking-[-0.01em]"
+      class="text-4xl font-bold leading-tight tracking-tight text-gray-900 break-words dark:text-white md:text-6xl"
     >
-      Page not found
+      Page <span class="text-rose-500 dark:text-rose-400">not found</span>
     </h1>
-    <p class="mt-4 max-w-xl text-lg leading-8 text-muted">
+    <p
+      class="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-gray-600 break-words dark:text-gray-400"
+    >
       The link may be stale, or the page may have moved. The case studies are
       still here.
     </p>
-    <div class="mt-8 flex flex-wrap gap-3">
+    <div class="mt-8 flex flex-wrap justify-center gap-3">
       <ButtonLink href="/">Back to home</ButtonLink>
       <ButtonLink href="/projects/" variant="secondary">Browse projects</ButtonLink>
     </div>

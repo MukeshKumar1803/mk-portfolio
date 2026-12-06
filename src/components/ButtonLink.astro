@@ -12,7 +12,7 @@ const isExternal = external || /^https?:\/\//.test(href);
 
 <a
   href={href}
-  class:list={['btn', variant === 'primary' ? 'btn--primary' : 'btn--secondary']}
+  class:list={[variant === 'primary' ? 'btn-rose' : 'btn-rose-outline']}
   target={isExternal ? '_blank' : undefined}
   rel={isExternal ? 'noopener noreferrer' : undefined}
   aria-label={ariaLabel}
