@@ -8,6 +8,7 @@ import SectionHeading from '../components/SectionHeading.astro';
 import Hero from '../components/sections/Hero.astro';
 import About from '../components/sections/About.astro';
 import Skills from '../components/sections/Skills.astro';
+import Experience from '../components/sections/Experience.astro';
 import { getFeatured, getPublishedProjects, sortProjects } from '../lib/project-utils';
 import { principles } from '../data/principles';
 import { site } from '../data/site';
@@ -65,6 +66,8 @@ const more = ordered.filter((project) => project.id !== featured?.id).slice(0, 2
   <About />
 
   <Skills />
+
+  <Experience />
 
   <section id="contact" class="container-page py-14" aria-labelledby="contact-title">
     <SectionHeading id="contact-title" title="Contact" />
