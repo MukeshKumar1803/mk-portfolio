@@ -19,20 +19,54 @@ for (const route of routes) {
   });
 }
 
-test('mobile top bar plain links are visible without a menu toggle', async ({
+test('mobile menu is keyboard-operable with Esc and focus return', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto('/');
 
-  // WP2 structure: no `summary[aria-label="Open menu"]` toggle; the top bar
-  // renders plain links directly.
+  // Restyle structure: no native `summary[aria-label="Open menu"]` toggle
+  // and no plain-link top bar; the fixed navbar opens an accessible
+  // dropdown menu instead.
   await expect(page.locator('summary[aria-label="Open menu"]')).toHaveCount(0);
-  const topbar = page.locator('.site-topbar');
-  await expect(topbar).toBeVisible();
-  await expect(topbar.getByRole('link', { name: 'Work' })).toBeVisible();
-  await expect(topbar.getByRole('link', { name: 'About' })).toBeVisible();
-  await expect(topbar.getByRole('link', { name: 'Contact' })).toBeVisible();
+  await expect(page.locator('summary')).toHaveCount(0);
+  await expect(page.locator('.site-topbar')).toHaveCount(0);
+  await expect(page.locator('.site-rail')).toHaveCount(0);
+
+  const menuButton = page.getByRole('button', { name: 'Menu', exact: true });
+  await expect(menuButton).toBeVisible();
+  await expect(menuButton).toHaveAttribute('aria-expanded', 'false');
+  await expect(menuButton).toHaveAttribute('aria-controls', 'mobile-menu');
+
+  const panel = page.locator('#mobile-menu');
+  await expect(panel).toBeHidden();
+
+  await menuButton.focus();
+  await page.keyboard.press('Enter');
+  await expect(menuButton).toHaveAttribute('aria-expanded', 'true');
+  await expect(panel).toBeVisible();
+  await expect(
+    panel.getByRole('link', { name: 'Home', exact: true }),
+  ).toBeVisible();
+  await expect(
+    panel.getByRole('link', { name: 'About', exact: true }),
+  ).toBeVisible();
+  await expect(
+    panel.getByRole('link', { name: 'Contact', exact: true }),
+  ).toBeVisible();
+
+  await panel.getByRole('link', { name: 'About', exact: true }).focus();
+  await page.keyboard.press('Escape');
+  await expect(menuButton).toHaveAttribute('aria-expanded', 'false');
+  await expect(panel).toBeHidden();
+  await expect(menuButton).toBeFocused();
+
+  // Choosing a link closes the menu.
+  await menuButton.click();
+  await expect(panel).toBeVisible();
+  await panel.getByRole('link', { name: 'About', exact: true }).click();
+  await expect(menuButton).toHaveAttribute('aria-expanded', 'false');
+  await expect(panel).toBeHidden();
 });
 
 test('skip link is the first focusable element and reveals on keyboard focus', async ({

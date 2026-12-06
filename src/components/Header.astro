@@ -1,52 +1,145 @@
 ---
 import { nav, site } from '../data/site';
-import ButtonLink from './ButtonLink.astro';
 import ThemeToggle from './ThemeToggle.astro';
 
-const normalize = (path: string) => (path.length > 1 ? path.replace(/\/$/, '') : path);
-const current = normalize(Astro.url.pathname);
-const isActive = (href: string) => {
-  if (href.includes('#')) return false;
-  const base = normalize(href);
-  return base === '/' ? current === '/' : current === base;
-};
+const onHome = Astro.url.pathname === '/';
+// In-page anchors on the home page; absolute home anchors elsewhere so
+// case-study pages keep a working navbar.
+const linkHref = (id: string) => (onHome ? `#${id}` : `/#${id}`);
+const initialActiveId = onHome ? 'hero' : null;
 ---
 
-<header class="site-header">
-  <nav class="site-rail" aria-label="Primary">
-    <a class="rail-name" href="/">{site.name}</a>
-    <div class="rail-nav">
-      <ul>
-        {nav.map((item) => (
-          <li>
-            <a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}>
-              {item.label}
-            </a>
-          </li>
-        ))}
-      </ul>
-    </div>
-    <p class="label rail-availability">{site.availability}</p>
-    <ThemeToggle class="mt-4" />
-    <ButtonLink href={site.resume} variant="secondary">Résumé</ButtonLink>
-  </nav>
+<header
+  class="fixed inset-x-0 top-0 z-50 border-b border-gray-200 bg-white/90 backdrop-blur-md dark:border-gray-700 dark:bg-gray-900/90"
+>
+  <div
+    class="mx-auto flex w-full max-w-7xl items-center justify-between gap-3 px-4 py-4 md:px-10"
+  >
+    <a
+      href={linkHref('hero')}
+      class="shrink-0 whitespace-nowrap text-2xl font-bold text-rose-500 no-underline dark:text-rose-400"
+    >
+      {site.name}
+    </a>
 
-  <div class="site-topbar">
-    <div class="container-page topbar-inner">
-      <a class="topbar-name" href="/">{site.name}</a>
-      <nav class="topbar-nav" aria-label="Primary">
-        <ul>
-          {nav.map((item) => (
-            <li>
-              <a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}>
-                {item.label}
-              </a>
-            </li>
-          ))}
-        </ul>
-        <ButtonLink href={site.resume} variant="secondary">Résumé</ButtonLink>
-        <ThemeToggle />
-      </nav>
-    </div>
+    <nav aria-label="Primary" class="flex items-center gap-3">
+      <ul class="hidden items-center gap-x-3 md:flex lg:gap-x-6">
+        {
+          nav.map((item) => {
+            const isActive = item.id === initialActiveId;
+            return (
+              <li>
+                <a
+                  href={linkHref(item.id)}
+                  data-nav-link={item.id}
+                  aria-current={isActive ? 'location' : undefined}
+                  class:list={[
+                    'group relative inline-block whitespace-nowrap text-sm font-medium no-underline transition-colors',
+                    isActive
+                      ? 'text-rose-600 dark:text-rose-400'
+                      : 'text-gray-900 hover:text-rose-600 dark:text-gray-100 dark:hover:text-rose-400',
+                  ]}
+                >
+                  {item.label}
+                  <span
+                    data-nav-bar
+                    aria-hidden="true"
+                    class:list={[
+                      'absolute -bottom-1 left-0 h-0.5 bg-rose-500 transition-all duration-300',
+                      isActive ? 'w-full' : 'w-0 group-hover:w-full',
+                    ]}
+                  />
+                </a>
+              </li>
+            );
+          })
+        }
+      </ul>
+
+      <ThemeToggle />
+
+      <button
+        type="button"
+        data-mobile-menu-button
+        aria-label="Menu"
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+        class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-gray-900 hover:bg-gray-100 dark:text-gray-100 dark:hover:bg-gray-800 md:hidden"
+      >
+        <span data-menu-icon="open" aria-hidden="true">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            class="h-6 w-6"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path d="M4 6h16M4 12h16M4 18h16"></path>
+          </svg>
+        </span>
+        <span data-menu-icon="close" aria-hidden="true" class="hidden">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            class="h-6 w-6"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path d="M18 6 6 18M6 6l12 12"></path>
+          </svg>
+        </span>
+        <span class="sr-only">Menu</span>
+      </button>
+    </nav>
+  </div>
+
+  <div
+    id="mobile-menu"
+    data-mobile-menu
+    hidden
+    class="border-t border-gray-200 dark:border-gray-700 md:hidden"
+  >
+    <nav aria-label="Mobile">
+      <ul class="mx-auto flex max-w-7xl flex-col gap-1 px-4 py-4 md:px-10">
+        {
+          nav.map((item) => {
+            const isActive = item.id === initialActiveId;
+            return (
+              <li>
+                <a
+                  href={linkHref(item.id)}
+                  data-nav-link={item.id}
+                  aria-current={isActive ? 'location' : undefined}
+                  class:list={[
+                    'group relative inline-block whitespace-nowrap px-2 py-2 text-sm font-medium no-underline transition-colors',
+                    isActive
+                      ? 'text-rose-600 dark:text-rose-400'
+                      : 'text-gray-900 hover:text-rose-600 dark:text-gray-100 dark:hover:text-rose-400',
+                  ]}
+                >
+                  {item.label}
+                  <span
+                    data-nav-bar
+                    aria-hidden="true"
+                    class:list={[
+                      'absolute -bottom-0.5 left-2 h-0.5 bg-rose-500 transition-all duration-300',
+                      isActive ? 'w-full' : 'w-0 group-hover:w-full',
+                    ]}
+                  />
+                </a>
+              </li>
+            );
+          })
+        }
+      </ul>
+    </nav>
   </div>
 </header>

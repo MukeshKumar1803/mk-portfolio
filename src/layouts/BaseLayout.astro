@@ -58,12 +58,12 @@ const {
   <body class="site-body">
     <a class="skip-link" href="#main">Skip to content</a>
     <Header />
-    <div class="site-content">
-      <main id="main" class="site-main" tabindex="-1"><slot /></main>
-      <Footer />
-    </div>
+    <main id="main" class="site-main pt-20" tabindex="-1"><slot /></main>
+    <Footer />
     <script>
       import '../scripts/theme';
+      import '../scripts/nav';
+      import '../scripts/active-section';
     </script>
   </body>
 </html>

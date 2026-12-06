@@ -61,8 +61,7 @@ function initTheme() {
   });
 }
 
-// Bind once even if this module is ever included more than once (the toggle
-// is rendered in both current nav variants until the Task 4 restructure).
+// Bind once even if this module is ever included more than once.
 const globalWindow = window as unknown as Record<string, unknown>;
 if (!globalWindow.__mkThemeInitialized) {
   globalWindow.__mkThemeInitialized = true;

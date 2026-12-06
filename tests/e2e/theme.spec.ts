@@ -1,8 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
-// The current Header renders two mutually exclusive navs (desktop rail at
-// >=1024px and mobile top bar below it), so exactly one toggle is visible at
-// any viewport width until the fixed-navbar restructure (Task 4).
+// The fixed top Header renders exactly one ThemeToggle inside the primary
+// nav, visible at every viewport width.
 const toggle = (page: Page) =>
   page.locator('nav button[aria-label="Toggle dark mode"]:visible');
 const html = (page: Page) => page.locator('html');
