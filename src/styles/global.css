@@ -376,13 +376,15 @@
   }
 
   .site-content {
-    flex: 1 0 auto;
+    flex: 1 1 0%;
+    min-width: 0;
     display: flex;
     flex-direction: column;
   }
 
   .site-main {
     flex: 1 0 auto;
+    min-width: 0;
   }
 
   .site-header {

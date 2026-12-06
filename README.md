@@ -40,6 +40,56 @@ Set `PUBLIC_SITE_URL` to override the canonical origin (default
   entries are excluded from output. `links` are http(s) only. `demo.mode` is
   `video`, `screenshots`, `iframe`, or `link-only`; no page renders an iframe.
 - Site data: `src/data/site.ts`. Real identity, no fabricated metrics.
+- Certifications: `src/data/certifications.ts`, rendered in the home About
+  section. Add only verified entries, with their exact dates.
+
+## Add a project
+
+1. Copy `src/content/projects/_template.mdx` to
+   `src/content/projects/<slug>.mdx`.
+2. Fill the frontmatter. The Zod schema in `src/content.config.ts` fails the
+   build if a required field is missing or invalid. The template stays
+   `draft: true`, so it is schema-checked but never counted or routed as a
+   project.
+3. Add images to `src/assets/projects/<slug>/` and reference them relatively
+   from the MDX file (for `cover` and `gallery`).
+4. Add an optional tour video and poster to `public/media/<slug>/`.
+5. Set `draft: false`, run `npm run build`, and commit.
+
+No page layout changes are needed. `/projects/<slug>/` is generated from the
+collection.
+
+## Content rules
+
+- Use "up to" for throughput claims.
+- "Offline" means the app shell for Song, not offline audio. For local-only
+  tools, state the exact scope (for example, no network calls at query time).
+- Do not publish demo credentials or phone numbers.
+- Do not iframe the Song app; its headers block framing.
+- Do not fabricate screenshots, metrics, or links. A local-only project uses
+  `demo.mode: link-only` with an honest note and `links: {}`.
+- Keep the planning pack in `docs/superpowers/`; `IMPLEMENTATION_NOTES.md`
+  wins where it conflicts with the plan.
+
+## CI
+
+`.github/workflows/ci.yml` runs on pushes to `main` and `feat/portfolio` and
+on pull requests, on Node 22:
+
+```powershell
+npm ci
+npx playwright install --with-deps chromium
+npm run check
+npm test
+npm run build
+npx playwright test
+npm run test:a11y
+npm run test:lighthouse
+npm run check:links
+```
+
+CI does not deploy. There is no repository creation or publish step in the
+workflow.
 
 ## Brand assets
 
@@ -80,4 +130,9 @@ screenshots or tour video are available. When capturing media:
 ## Deployment
 
 Static output; see `docs/superpowers/specs/2026-12-06-portfolio-showcase-deployment.md`.
-Not published from this session.
+Deployment is out of scope for this session: no GitHub repository is created
+and nothing is published (`gh` and Cloudflare credentials are unavailable).
+`wrangler.toml`, `public/_headers`, and `public/_redirects` are already in
+the repository for when the runbook is followed later: build command
+`npm run build`, output `dist`, Node 22, `PUBLIC_SITE_URL` set to the
+canonical production URL.
