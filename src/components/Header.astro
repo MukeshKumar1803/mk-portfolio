@@ -1,0 +1,49 @@
+---
+import { nav, site } from '../data/site';
+import ButtonLink from './ButtonLink.astro';
+
+const normalize = (path: string) => (path.length > 1 ? path.replace(/\/$/, '') : path);
+const current = normalize(Astro.url.pathname);
+const isActive = (href: string) => {
+  if (href.includes('#')) return false;
+  const base = normalize(href);
+  return base === '/' ? current === '/' : current === base;
+};
+---
+
+<header class="site-header">
+  <nav class="site-rail" aria-label="Primary">
+    <a class="rail-name" href="/">{site.name}</a>
+    <div class="rail-nav">
+      <ul>
+        {nav.map((item) => (
+          <li>
+            <a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}>
+              {item.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+    <p class="label rail-availability">{site.availability}</p>
+    <ButtonLink href={site.resume} variant="secondary">Résumé</ButtonLink>
+  </nav>
+
+  <div class="site-topbar">
+    <div class="container-page topbar-inner">
+      <a class="topbar-name" href="/">{site.name}</a>
+      <nav class="topbar-nav" aria-label="Primary">
+        <ul>
+          {nav.map((item) => (
+            <li>
+              <a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}>
+                {item.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+        <ButtonLink href={site.resume} variant="secondary">Résumé</ButtonLink>
+      </nav>
+    </div>
+  </div>
+</header>

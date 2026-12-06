@@ -1,24 +1,41 @@
 ---
-const title = 'Mk Portfolio';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { site } from '../data/site';
 ---
 
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title}</title>
-    <meta
-      name="description"
-      content="Portfolio of Mukesh Kumar, a full-stack developer in Hyderabad."
-    />
-  </head>
-  <body>
-    <main>
-      <h1>Portfolio under construction</h1>
-      <p>
-        The full portfolio, including the Song case study, is being built here.
-      </p>
-    </main>
-  </body>
-</html>
+<BaseLayout>
+  <section class="hero">
+    <div class="container-page">
+      <h1 class="hero-reveal">
+        <span class="hero-display">I build full-stack products and own what happens after deploy.</span>
+        <span class="hero-name">Mukesh Kumar</span>
+      </h1>
+      <div class="hero-readout">
+        <div class="hero-intro">
+          <p class="prose">
+            I'm {site.name}, a {site.role} in {site.location}. I design and ship full-stack
+            products: React and Node on top, Postgres policies and background audio underneath.
+          </p>
+        </div>
+        <dl class="fact-table">
+          <div>
+            <dt>Currently</dt>
+            <dd>Song, an installable music PWA</dd>
+          </div>
+          <div>
+            <dt>Focus</dt>
+            <dd>Background audio and token resilience</dd>
+          </div>
+          <div>
+            <dt>Based</dt>
+            <dd>{site.location}</dd>
+          </div>
+          <div>
+            <dt>Open to</dt>
+            <dd>{site.availability}</dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,19 @@
+---
+interface Props {
+  href: string;
+  variant?: 'primary' | 'secondary';
+  external?: boolean;
+}
+
+const { href, variant = 'primary', external = false } = Astro.props;
+const isExternal = external || /^https?:\/\//.test(href);
+---
+
+<a
+  href={href}
+  class:list={['btn', variant === 'primary' ? 'btn--primary' : 'btn--secondary']}
+  target={isExternal ? '_blank' : undefined}
+  rel={isExternal ? 'noopener noreferrer' : undefined}
+>
+  <slot />
+</a>
