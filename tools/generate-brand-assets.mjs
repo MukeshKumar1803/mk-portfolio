@@ -1,146 +1,188 @@
 // Reproducible brand asset generator for mk-portfolio.
-// Run from a workspace where `sharp` is installed, e.g.:
-//   node C:\Users\mk107\AppData\Local\Temp\opencode\assetgen\generate-brand-assets.mjs
-// A copy lives at tools/generate-brand-assets.mjs inside the repo.
+// `sharp` is a devDependency; run from the repo root:
+//   node tools/generate-brand-assets.mjs
+// Outputs (SVG-rendered, no network fonts; Georgia + Arial/Helvetica):
+//   public/og/default.png                    1200x630
+//   public/og/song.png                       1200x630
+//   src/assets/projects/song/cover.webp      1600x1000
+//   src/assets/projects/codebase-assistant/cover.webp 1600x1000
+//   public/favicon.svg
+// Visual direction: docs/design/DIRECTION.md ("Operations manual").
 import sharp from "sharp";
+import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 
-const ROOT = "C:/Users/mk107/Documents/mk-portfolio";
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
+// Exact tokens from docs/design/DIRECTION.md.
 const T = {
-  paper: "#f7f4ee",
-  raised: "#fffdf8",
-  ink: "#141210",
-  muted: "#655e55",
-  line: "#ddd6ca",
-  accent: "#d8432b",
-  accentStrong: "#a72f1c",
+  paper: "#EDEFF2",
+  surface: "#F7F8FA",
+  ink: "#0D1117",
+  muted: "#59626C",
+  line: "#C4CAD1",
+  accent: "#1D33C4",
+  accentSoft: "#DEE3FF",
 };
 
-const FONT = "Arial, Helvetica, sans-serif";
+const SANS = "Arial, Helvetica, sans-serif";
+const SERIF = "Georgia, 'Times New Roman', serif";
 
 const svg = (w, h, body) =>
   `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${body}</svg>`;
 
-/* ------------------------------------------------------------------ */
-/* default.png — 1200x630                                             */
-/* ------------------------------------------------------------------ */
+const esc = (s) =>
+  s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+function rule(x, y, w, color = T.ink, height = 2) {
+  return `<rect x="${x}" y="${y}" width="${w}" height="${height}" fill="${color}"/>`;
+}
+
+/* ---------------- public/og/default.png ---------------- */
 function defaultSvg() {
-  const W = 1200,
-    H = 630;
-  const x = 64;
-  const body = [
-    `<rect width="${W}" height="${H}" fill="${T.paper}"/>`,
-    // thin ink rule near top
-    `<rect x="${x}" y="64" width="1072" height="2" fill="${T.ink}"/>`,
-    // eyebrow
-    `<text x="${x}" y="118" font-family="${FONT}" font-size="26" font-weight="700" letter-spacing="6" fill="${T.accentStrong}">MUKESH KUMAR</text>`,
-    // title
-    `<text x="${x}" y="238" font-family="${FONT}" font-size="72" font-weight="700" fill="${T.ink}">Full-stack developer</text>`,
-    // second line
-    `<text x="${x}" y="302" font-family="${FONT}" font-size="34" font-weight="400" fill="${T.muted}">building products that hold up in the real world.</text>`,
-    // decorative accent bar (only decoration)
-    `<rect x="${x}" y="368" width="8" height="56" fill="${T.accent}"/>`,
-    // footer meta
-    `<rect x="${x}" y="524" width="1072" height="1" fill="${T.line}"/>`,
-    `<text x="${x}" y="576" font-family="${FONT}" font-size="26" font-weight="400" fill="${T.muted}">React · Node.js · PostgreSQL · Cloudflare</text>`,
-  ].join("");
-  return svg(W, H, body);
+  const W = 1200;
+  const H = 630;
+  return svg(
+    W,
+    H,
+    [
+      `<rect width="${W}" height="${H}" fill="${T.paper}"/>`,
+      rule(64, 64, 1072),
+      `<text x="64" y="150" font-family="${SANS}" font-size="28" font-weight="600" fill="${T.ink}">Mukesh Kumar</text>`,
+      `<text x="64" y="250" font-family="${SERIF}" font-size="68" fill="${T.ink}">I build full-stack products</text>`,
+      `<text x="64" y="330" font-family="${SERIF}" font-size="68" fill="${T.ink}">and own what happens after deploy.</text>`,
+      `<text x="64" y="430" font-family="${SANS}" font-size="26" fill="${T.muted}">Full-stack developer in Hyderabad, India</text>`,
+      `<text x="64" y="560" font-family="${SANS}" font-size="26" fill="${T.muted}">React, Node.js, PostgreSQL, Cloudflare</text>`,
+      `<rect x="1108" y="150" width="12" height="120" fill="${T.accent}"/>`,
+      rule(64, H - 64, 1072, T.line, 1),
+    ].join(""),
+  );
 }
 
-/* ------------------------------------------------------------------ */
-/* song.png — 1200x630                                                 */
-/* ------------------------------------------------------------------ */
+/* ---------------- public/og/song.png ---------------- */
 function songSvg() {
-  const W = 1200,
-    H = 630;
-  const x = 64;
-  const body = [
-    `<rect width="${W}" height="${H}" fill="${T.paper}"/>`,
-    `<rect x="${x}" y="64" width="1072" height="2" fill="${T.ink}"/>`,
-    `<text x="${x}" y="118" font-family="${FONT}" font-size="26" font-weight="700" letter-spacing="6" fill="${T.accentStrong}">SONG · CASE STUDY</text>`,
-    // title over two lines
-    `<text x="${x}" y="216" font-family="${FONT}" font-size="64" font-weight="700" fill="${T.ink}">A music PWA that</text>`,
-    `<text x="${x}" y="292" font-family="${FONT}" font-size="64" font-weight="700" fill="${T.ink}">survives the phone</text>`,
-    // accent marker
-    `<rect x="${x}" y="344" width="8" height="56" fill="${T.accent}"/>`,
-    // metric row
-    `<text x="${x}" y="456" font-family="${FONT}" font-size="28" font-weight="400" fill="${T.muted}">320 kbps    ·    5 RLS tables    ·    3 rate-limit tiers</text>`,
-    // footer
-    `<rect x="${x}" y="524" width="1072" height="1" fill="${T.line}"/>`,
-    `<text x="${x}" y="576" font-family="${FONT}" font-size="24" font-weight="400" fill="${T.muted}">mukesh-portfolio.pages.dev</text>`,
-  ].join("");
-  return svg(W, H, body);
+  const W = 1200;
+  const H = 630;
+  return svg(
+    W,
+    H,
+    [
+      `<rect width="${W}" height="${H}" fill="${T.paper}"/>`,
+      rule(64, 64, 1072),
+      `<text x="64" y="150" font-family="${SANS}" font-size="26" font-weight="600" fill="${T.ink}">Song - case study</text>`,
+      `<text x="64" y="250" font-family="${SERIF}" font-size="64" fill="${T.ink}">A music PWA that</text>`,
+      `<text x="64" y="326" font-family="${SERIF}" font-size="64" fill="${T.ink}">survives the phone</text>`,
+      `<text x="64" y="430" font-family="${SANS}" font-size="28" fill="${T.muted}">Streams at 320 kbps. Five RLS tables. Three rate-limit tiers.</text>`,
+      `<text x="64" y="560" font-family="${SANS}" font-size="24" fill="${T.muted}">mukesh-portfolio.pages.dev</text>`,
+      `<rect x="1108" y="150" width="12" height="120" fill="${T.accent}"/>`,
+      rule(64, H - 64, 1072, T.line, 1),
+    ].join(""),
+  );
 }
 
-/* ------------------------------------------------------------------ */
-/* cover.webp — 1600x1000                                             */
-/* ------------------------------------------------------------------ */
-function coverSvg() {
-  const W = 1600,
-    H = 1000;
-  const x = 100;
-  const body = [
-    `<rect width="${W}" height="${H}" fill="${T.ink}"/>`,
-    // subtle oversized translucent arcs (SVG strokes, no bitmap)
-    `<g fill="none" stroke="${T.paper}" stroke-opacity="0.10" stroke-width="2">`,
-    `<circle cx="1360" cy="300" r="240"/>`,
-    `<circle cx="1360" cy="300" r="360"/>`,
-    `<circle cx="1360" cy="300" r="480"/>`,
-    `</g>`,
-    `<path d="M100 900 Q 300 760 500 900 T 900 900 T 1300 900 T 1700 900" fill="none" stroke="${T.paper}" stroke-opacity="0.10" stroke-width="2"/>`,
-    // large title
-    `<text x="${x}" y="430" font-family="${FONT}" font-size="180" font-weight="700" fill="${T.paper}">Song</text>`,
-    // thin accent rule (accent used once)
-    `<rect x="${x}" y="492" width="240" height="4" fill="${T.accent}"/>`,
-    // tagline, two lines
-    `<text x="${x}" y="596" font-family="${FONT}" font-size="42" font-weight="400" fill="${T.paper}" fill-opacity="0.92">A private music player that keeps playing</text>`,
-    `<text x="${x}" y="654" font-family="${FONT}" font-size="42" font-weight="400" fill="${T.paper}" fill-opacity="0.92">when the phone locks.</text>`,
-    // footer meta
-    `<text x="${x}" y="920" font-family="${FONT}" font-size="26" font-weight="400" letter-spacing="4" fill="${T.paper}" fill-opacity="0.55">CASE STUDY · MUKESH KUMAR</text>`,
-  ].join("");
-  return svg(W, H, body);
+/* ------------- src/assets/projects/song/cover.webp ------------- */
+function songCoverSvg() {
+  const W = 1600;
+  const H = 1000;
+  return svg(
+    W,
+    H,
+    [
+      `<rect width="${W}" height="${H}" fill="${T.paper}"/>`,
+      rule(80, 80, W - 160),
+      `<text x="80" y="560" font-family="${SERIF}" font-size="200" fill="${T.ink}">Song</text>`,
+      `<text x="80" y="660" font-family="${SANS}" font-size="40" fill="${T.muted}">A private music player that</text>`,
+      `<text x="80" y="712" font-family="${SANS}" font-size="40" fill="${T.muted}">keeps playing when the phone locks.</text>`,
+      `<g fill="none" stroke="${T.accent}" stroke-width="3" stroke-linecap="round">`,
+      `<path d="M1180 520 a320 320 0 0 1 0 -320"/>`,
+      `<path d="M1230 540 a380 380 0 0 1 0 -360"/>`,
+      `<path d="M1280 560 a440 440 0 0 1 0 -400"/>`,
+      `</g>`,
+      rule(80, H - 80, W - 160, T.line, 1),
+    ].join(""),
+  );
 }
 
-/* ------------------------------------------------------------------ */
+/* ------- src/assets/projects/codebase-assistant/cover.webp ------- */
+function codebaseCoverSvg() {
+  const W = 1600;
+  const H = 1000;
+  return svg(
+    W,
+    H,
+    [
+      `<rect width="${W}" height="${H}" fill="${T.paper}"/>`,
+      rule(80, 80, W - 160),
+      `<text x="80" y="500" font-family="${SERIF}" font-size="116" fill="${T.ink}">Codebase</text>`,
+      `<text x="80" y="624" font-family="${SERIF}" font-size="116" fill="${T.ink}">Assistant</text>`,
+      `<text x="80" y="724" font-family="${SANS}" font-size="40" fill="${T.muted}">Answers questions about your code</text>`,
+      `<text x="80" y="776" font-family="${SANS}" font-size="40" fill="${T.muted}">without leaving your machine.</text>`,
+      `<g fill="none" stroke="${T.accent}" stroke-width="3">`,
+      `<path d="M1180 760 h320 M1180 700 h320 M1180 640 h320"/>`,
+      `<rect x="1180" y="560" width="320" height="240" rx="8"/>`,
+      `</g>`,
+      rule(80, H - 80, W - 160, T.line, 1),
+    ].join(""),
+  );
+}
+
+const FAVICON = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="12" fill="${T.ink}"/>
+  <path d="M17 44V20h5.5l9.5 13.5L41.5 20H47v24h-5V29l-10 14-10-14v15z" fill="${T.paper}"/>
+</svg>
+`;
+
+async function emitPng(outPath, svgString, paletteMeta = {}) {
+  await mkdir(path.dirname(outPath), { recursive: true });
+  const png = await sharp(Buffer.from(svgString))
+    .png({ compressionLevel: 9, palette: true })
+    .toBuffer();
+  await writeFile(outPath, png);
+  const meta = await sharp(png).metadata();
+  return { outPath, bytes: png.length, width: meta.width, height: meta.height, format: meta.format, ...paletteMeta };
+}
+
+async function emitWebp(outPath, svgString, quality = 88) {
+  await mkdir(path.dirname(outPath), { recursive: true });
+  const webp = await sharp(Buffer.from(svgString)).webp({ quality }).toBuffer();
+  await writeFile(outPath, webp);
+  const meta = await sharp(webp).metadata();
+  return { outPath, bytes: webp.length, width: meta.width, height: meta.height, format: meta.format };
+}
+
 async function main() {
-  const jobs = [
-    {
-      out: path.join(ROOT, "public/og/default.png"),
-      svg: defaultSvg(),
-      width: 1200,
-      height: 630,
-      opts: { compressionLevel: 9, quality: 90 },
-    },
-    {
-      out: path.join(ROOT, "public/og/song.png"),
-      svg: songSvg(),
-      width: 1200,
-      height: 630,
-      opts: { compressionLevel: 9, quality: 90 },
-    },
-    {
-      out: path.join(ROOT, "src/assets/projects/song/cover.webp"),
-      svg: coverSvg(),
-      width: 1600,
-      height: 1000,
-      opts: { quality: 72, effort: 6 },
-    },
-  ];
+  const results = [];
 
-  for (const job of jobs) {
-    const buf = await sharp(Buffer.from(job.svg))
-      .resize(job.width, job.height)
-      .toBuffer(job.out.endsWith(".webp") ? "webp" : "png", job.opts);
-    await sharp(buf).toFile(job.out);
-    const meta = await sharp(job.out).metadata();
-    console.log(
-      `${job.out}  ${meta.width}x${meta.height}  ${buf.length} bytes  (${meta.format})`
-    );
+  results.push(await emitPng(path.join(ROOT, "public/og/default.png"), defaultSvg()));
+  results.push(await emitPng(path.join(ROOT, "public/og/song.png"), songSvg()));
+  results.push(await emitWebp(path.join(ROOT, "src/assets/projects/song/cover.webp"), songCoverSvg()));
+  results.push(await emitWebp(path.join(ROOT, "src/assets/projects/codebase-assistant/cover.webp"), codebaseCoverSvg()));
+
+  await mkdir(path.join(ROOT, "public"), { recursive: true });
+  await writeFile(path.join(ROOT, "public/favicon.svg"), FAVICON, "utf8");
+  results.push({ outPath: path.join(ROOT, "public/favicon.svg"), bytes: Buffer.byteLength(FAVICON) });
+
+  for (const r of results) {
+    const rel = path.relative(ROOT, r.outPath);
+    console.log(`${rel}\t${r.format ?? "svg"}\t${r.width ?? "-"}x${r.height ?? "-"}\t${r.bytes} B`);
   }
+
+  // Budget checks.
+  const budgets = [
+    { suffix: "public/og/default.png", max: 200 * 1024, expect: [1200, 630] },
+    { suffix: "public/og/song.png", max: 200 * 1024, expect: [1200, 630] },
+    { suffix: "src/assets/projects/song/cover.webp", max: 250 * 1024, expect: [1600, 1000] },
+    { suffix: "src/assets/projects/codebase-assistant/cover.webp", max: 250 * 1024, expect: [1600, 1000] },
+  ];
+  let ok = true;
+  for (const b of budgets) {
+    const r = results.find((x) => x.outPath.replace(/\\/g, "/").endsWith(b.suffix));
+    if (!r) { ok = false; console.error(`missing ${b.suffix}`); continue; }
+    if (r.bytes > b.max) { ok = false; console.error(`${b.suffix} over budget: ${r.bytes} > ${b.max}`); }
+    if (r.width !== b.expect[0] || r.height !== b.expect[1]) { ok = false; console.error(`${b.suffix} wrong size ${r.width}x${r.height}`); }
+  }
+  if (!ok) process.exitCode = 1;
 }
 
-main().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
+main().catch((err) => { console.error(err); process.exit(1); });
