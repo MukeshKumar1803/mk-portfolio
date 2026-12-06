@@ -1,0 +1,40 @@
+---
+const layers = [
+  {
+    title: 'Browser — React 19 PWA',
+    body: 'Zustand state, one audio element, a service worker shell, and Media Session controls.',
+  },
+  {
+    title: 'Edge — Cloudflare Pages',
+    body: 'Static shell, hashed assets, TLS, and the global CDN.',
+  },
+  {
+    title: 'API — Express on Render',
+    body: 'Supabase JWT verification, Zod validation, rate limits, and a CORS allowlist.',
+  },
+  {
+    title: 'Data — Supabase',
+    body: 'Auth and PostgreSQL with row-level security on five user tables.',
+  },
+  {
+    title: 'Upstream — JioSaavn and Spotify',
+    body: 'Music search and audio URLs, plus Spotify playlist metadata.',
+  },
+];
+---
+
+<figure class="my-8 border-y border-line py-6">
+  <figcaption class="label">System shape</figcaption>
+  <div class="mt-4">
+    {layers.map((layer) => (
+      <div class="border-t border-line py-4 first:border-t-0">
+        <p class="font-display text-xl leading-tight">{layer.title}</p>
+        <p class="mt-1 max-w-[68ch] text-sm text-muted">{layer.body}</p>
+      </div>
+    ))}
+  </div>
+  <p class="mt-2 text-sm text-muted">
+    Requests flow from the browser to the API, then to Supabase or the upstream
+    catalog. Audio streams from the CDN after the API resolves a URL.
+  </p>
+</figure>

@@ -1,0 +1,43 @@
+import { expect, test } from '@playwright/test';
+
+test('Song case study renders header and links without framing the app', async ({
+  page,
+}) => {
+  await page.goto('/projects/song/');
+
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Song' }),
+  ).toBeVisible();
+  await expect(page.locator('iframe')).toHaveCount(0);
+
+  await expect(
+    page.getByRole('link', { name: /open live app/i }),
+  ).toHaveAttribute('href', 'https://song-frontend.pages.dev/');
+  await expect(
+    page.getByRole('link', { name: /frontend source/i }),
+  ).toHaveAttribute(
+    'href',
+    'https://github.com/mk90909876-art/Song-Frontend',
+  );
+  await expect(
+    page.getByRole('link', { name: /backend source/i }),
+  ).toHaveAttribute(
+    'href',
+    'https://github.com/mk90909876-art/Song-Backend',
+  );
+
+  await expect(page.getByText(/320 kbps/).first()).toBeVisible();
+});
+
+test('case-study page has a breadcrumb and a way back to all projects', async ({
+  page,
+}) => {
+  await page.goto('/projects/song/');
+
+  await expect(
+    page.getByRole('navigation', { name: 'Breadcrumb' }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('link', { name: /all projects/i }),
+  ).toHaveAttribute('href', '/projects/');
+});

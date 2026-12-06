@@ -1,0 +1,104 @@
+---
+import { getImage, Picture } from 'astro:assets';
+
+interface GalleryImage {
+  image: ImageMetadata;
+  alt: string;
+  caption?: string;
+}
+
+interface Props {
+  images: GalleryImage[];
+}
+
+const { images } = Astro.props;
+
+const items = await Promise.all(
+  images.map(async (item) => ({
+    ...item,
+    full: (
+      await getImage({ src: item.image, width: 1600, format: 'webp' })
+    ).src,
+  })),
+);
+---
+
+<section class="mt-16" aria-labelledby="gallery-title">
+  <h2 id="gallery-title" class="font-display text-3xl leading-tight">Screens</h2>
+  <div class="mt-6 grid gap-4 sm:grid-cols-2" data-gallery>
+    {items.map((item) => (
+      <figure class="border border-line bg-surface">
+        <a
+          href={item.full}
+          data-lightbox
+          data-caption={item.caption ?? item.alt}
+          class="block"
+        >
+          <Picture
+            src={item.image}
+            formats={['avif', 'webp']}
+            widths={[480, 800, 1200]}
+            sizes="(min-width: 640px) 50vw, 100vw"
+            alt={item.alt}
+            class="aspect-[16/10] w-full object-cover"
+            loading="lazy"
+            decoding="async"
+          />
+        </a>
+        {item.caption && (
+          <figcaption class="p-4 text-sm text-muted">{item.caption}</figcaption>
+        )}
+      </figure>
+    ))}
+  </div>
+
+  <dialog
+    data-lightbox-dialog
+    class="m-auto max-h-[90dvh] w-[min(92vw,1100px)] border border-line bg-surface p-3 backdrop:bg-black/80"
+  >
+    <div class="flex justify-end">
+      <button
+        type="button"
+        data-close
+        class="btn btn--secondary"
+      >
+        Close
+      </button>
+    </div>
+    <img data-lightbox-image alt="" class="mt-2 max-h-[76dvh] w-full object-contain" />
+    <p data-lightbox-caption class="p-3 text-sm text-muted"></p>
+  </dialog>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-gallery]').forEach((gallery) => {
+    const section = gallery.closest('section');
+    const dialog = section?.querySelector<HTMLDialogElement>(
+      '[data-lightbox-dialog]',
+    );
+    const image = dialog?.querySelector<HTMLImageElement>(
+      '[data-lightbox-image]',
+    );
+    const caption = dialog?.querySelector<HTMLElement>(
+      '[data-lightbox-caption]',
+    );
+    if (!dialog || !image) return;
+
+    gallery.querySelectorAll<HTMLAnchorElement>('[data-lightbox]').forEach((link) => {
+      link.addEventListener('click', (event) => {
+        event.preventDefault();
+        image.src = link.href;
+        image.alt = link.querySelector('img')?.alt ?? '';
+        if (caption) caption.textContent = link.dataset.caption ?? '';
+        dialog.showModal();
+      });
+    });
+
+    dialog.querySelector('[data-close]')?.addEventListener('click', () => {
+      dialog.close();
+    });
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) dialog.close();
+    });
+  });
+</script>

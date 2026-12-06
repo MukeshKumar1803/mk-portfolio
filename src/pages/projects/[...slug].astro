@@ -1,0 +1,142 @@
+---
+import { getCollection, render } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ButtonLink from '../../components/ButtonLink.astro';
+import Callout from '../../components/Callout.astro';
+import DemoPlayer from '../../components/DemoPlayer.astro';
+import Gallery from '../../components/Gallery.astro';
+import MetricGrid from '../../components/MetricGrid.astro';
+import { projectSchema } from '../../lib/schema';
+import { site } from '../../data/site';
+
+export async function getStaticPaths() {
+  const projects = await getCollection('projects', ({ data }) => !data.draft);
+  return projects.map((project) => ({
+    params: { slug: project.id },
+    props: { project },
+  }));
+}
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+}
+
+const { project } = Astro.props;
+const { Content } = await render(project);
+const { data } = project;
+const canonical = new URL(`/projects/${project.id}/`, site.url).href;
+const statusLabel =
+  data.status.charAt(0).toUpperCase() + data.status.slice(1).replace('-', ' ');
+
+const jsonLd = [
+  projectSchema({
+    title: data.title,
+    description: data.summary,
+    url: canonical,
+    image: data.cover
+      ? new URL(data.cover.src, site.url).href
+      : data.seo?.image
+        ? new URL(data.seo.image, site.url).href
+        : undefined,
+    keywords: data.stack,
+  }),
+];
+---
+
+<BaseLayout
+  title={data.seo?.title ?? `${data.title} case study | ${site.name}`}
+  description={data.seo?.description ?? data.summary}
+  image={data.seo?.image}
+  type="article"
+  jsonLd={jsonLd}
+>
+  <article class="container-page py-12">
+    <nav aria-label="Breadcrumb" class="text-sm text-muted">
+      <ol class="flex flex-wrap items-center gap-2">
+        <li><a href="/">Home</a></li>
+        <li aria-hidden="true">/</li>
+        <li><a href="/projects/">All projects</a></li>
+        <li aria-hidden="true">/</li>
+        <li aria-current="page" class="text-ink">{data.title}</li>
+      </ol>
+    </nav>
+
+    <header class="mt-10 max-w-4xl">
+      <h1 class="font-display text-[clamp(2.75rem,6vw,4.5rem)] leading-[1.02] tracking-[-0.01em]">
+        {data.title}
+      </h1>
+      <p class="mt-4 max-w-3xl text-xl leading-8 text-muted">{data.tagline}</p>
+
+      <p class="mt-8 max-w-3xl text-muted">{data.stack.join(', ')}</p>
+
+      <div class="mt-8 flex flex-wrap gap-3">
+        {data.links.live && (
+          <ButtonLink href={data.links.live} external>Open live app</ButtonLink>
+        )}
+        {data.links.source && (
+          <ButtonLink href={data.links.source} variant="secondary" external>
+            Frontend source
+          </ButtonLink>
+        )}
+        {data.links.secondarySource && (
+          <ButtonLink href={data.links.secondarySource} variant="secondary" external>
+            {data.links.secondaryLabel ?? 'Source'}
+          </ButtonLink>
+        )}
+      </div>
+
+      <p class="mt-6 text-sm text-muted">
+        <span class="font-semibold text-ink">Role:</span> {data.role}
+      </p>
+    </header>
+
+    {data.demo?.mode === 'video' && (
+      <div class="mt-10">
+        <DemoPlayer
+          video={data.demo.video}
+          webm={data.demo.webm}
+          poster={data.demo.poster}
+          captions={data.demo.captions}
+          note={data.demo.note}
+        />
+      </div>
+    )}
+
+    {data.demo?.note && data.demo.mode !== 'video' && (
+      <Callout title="Good to know">{data.demo.note}</Callout>
+    )}
+
+    <MetricGrid metrics={data.metrics} class="mt-10" />
+
+    <div class="mt-12 grid gap-12 lg:grid-cols-[minmax(0,1fr)_18rem]">
+      <div class="prose">
+        <Content />
+      </div>
+
+      <aside aria-labelledby="at-a-glance-title">
+        <h2 id="at-a-glance-title" class="font-display text-2xl leading-tight">At a glance</h2>
+        <dl class="mt-4 border-b border-line text-sm">
+          <div class="border-t border-line py-3">
+            <dt class="label">Role</dt>
+            <dd class="mt-1 text-muted">{data.role}</dd>
+          </div>
+          <div class="border-t border-line py-3">
+            <dt class="label">Timeframe</dt>
+            <dd class="mt-1 text-muted">{data.timeframe}</dd>
+          </div>
+          <div class="border-t border-line py-3">
+            <dt class="label">Status</dt>
+            <dd class="mt-1 text-muted">{statusLabel}</dd>
+          </div>
+        </dl>
+      </aside>
+    </div>
+
+    {data.gallery.length > 0 && <Gallery images={data.gallery} />}
+
+    <nav class="mt-16 border-t border-line pt-8" aria-label="Project navigation">
+      <a href="/projects/">Back to projects</a>
+    </nav>
+  </article>
+</BaseLayout>
