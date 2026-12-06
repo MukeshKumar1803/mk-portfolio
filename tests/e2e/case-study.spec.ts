@@ -29,6 +29,26 @@ test('Song case study renders header and links without framing the app', async (
   await expect(page.getByText(/320 kbps/).first()).toBeVisible();
 });
 
+test('Codebase Assistant case study renders metrics without a public demo', async ({
+  page,
+}) => {
+  await page.goto('/projects/codebase-assistant/');
+
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Codebase Assistant' }),
+  ).toBeVisible();
+  await expect(page.locator('iframe')).toHaveCount(0);
+  await expect(page.locator('video')).toHaveCount(0);
+  await expect(page.getByText(/no public demo URL/i)).toBeVisible();
+  await expect(page.getByText('20 tok/s').first()).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'Hybrid retrieval' }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'Screens' }),
+  ).toHaveCount(0);
+});
+
 test('case-study page has a breadcrumb and a way back to all projects', async ({
   page,
 }) => {

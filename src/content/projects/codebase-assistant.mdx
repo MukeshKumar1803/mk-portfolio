@@ -1,0 +1,97 @@
+---
+title: Codebase Assistant
+tagline: An AI assistant that answers questions about your codebase, running entirely on your machine.
+summary: Codebase Assistant, an offline RAG-based VS Code extension, answers natural-language questions about a JavaScript or TypeScript codebase with hybrid retrieval and citations of exact file paths and line numbers.
+role: Solo developer — product, backend, retrieval pipeline, local inference, VS Code extension
+timeframe: 2025 — present
+status: completed
+featured: false
+order: 2
+draft: false
+
+stack:
+  - Python
+  - FastAPI
+  - LlamaIndex
+  - ChromaDB
+  - TypeScript
+  - VS Code extension API
+  - Ollama
+  - llama.cpp
+  - jina-embeddings-v2-base-code
+  - BM25
+  - Qwen2.5-Coder
+
+metrics:
+  - value: "20 tok/s"
+    label: CPU-only local inference
+  - value: "0"
+    label: Network calls at query time
+  - value: "3B/7B"
+    label: Local model sizes
+  - value: "AST-aware"
+    label: Chunking strategy
+
+links: {}
+
+cover: ../../assets/projects/codebase-assistant/cover.webp
+coverAlt: "Codebase Assistant cover: the words Codebase Assistant in large serif type above the text 'Answers questions about your code without leaving your machine,' with a blue ruled plate on a pale background."
+
+gallery: []
+
+demo:
+  mode: link-only
+  note: The Codebase Assistant is a local-only tool and runs on the owner's machine; there is no public demo URL.
+
+seo:
+  title: Codebase Assistant — Offline RAG case study | Mukesh Kumar
+  description: How I built Codebase Assistant, a local-only RAG VS Code extension with AST-aware chunking, hybrid retrieval, and CPU-only inference.
+
+problem: When a developer wants an assistant to reason about their own codebase, generic tools need remote access and context that may not fit the repository. The Codebase Assistant asks whether a local, fully offline retrieval pipeline can answer natural-language questions about a JavaScript or TypeScript codebase.
+
+highlights:
+  - A local Qwen2.5-Coder model answers questions from a hybrid dense and sparse retrieval index, with no network calls at query time.
+  - LlamaIndex CodeSplitter performs AST-aware chunking for code.
+  - Incremental reindexing on file save, multi-turn chat memory, and citations of exact file paths and line numbers in every answer.
+
+---
+
+## The problem
+
+Private codebases are exactly where generic AI assistants struggle. A hosted assistant needs somewhere to send the repository, a context window large enough to hold it, and a model that can reason across it. For a JavaScript or TypeScript codebase, the context budget is rarely the whole story, and sending proprietary source to a remote service is a deal the owner may not be able to make.
+
+The question I wanted to answer was narrower: can a fully offline assistant, running on the same laptop, hold enough of the codebase locally to answer real questions?
+
+## Constraints
+
+- The tool must run fully offline; no data leaves the machine at any stage.
+- Inference has to fit on a CPU-only laptop.
+- Local model sizes are limited to Qwen2.5-Coder at 3B or 7B, served through Ollama and llama.cpp.
+- The work is a completed local tool, not a hosted product with a public URL or repository.
+
+## What I built
+
+A VS Code extension backed by a FastAPI service. The backend uses LlamaIndex with a CodeSplitter for AST-aware chunking, persists embeddings in ChromaDB, and serves local inference through Ollama and llama.cpp.
+
+## Architecture
+
+The extension collects the question and the local repository context. The FastAPI backend embeds the question, retrieves relevant chunks, and passes them to the local model, which answers with citations pointing at exact file paths and line numbers.
+
+## Hybrid retrieval
+
+Retrieval combines dense embeddings with BM25 sparse retrieval, then re-ranks before the answer is generated. Dense vectors capture meaning, BM25 captures exact identifier and keyword matches, and re-ranking keeps the most relevant chunks in the final context.
+
+## Local inference
+
+The local model is Qwen2.5-Coder, sized at 3B or 7B, run through Ollama and llama.cpp. On a CPU-only laptop it sustains 20 tok/s, which keeps answers arriving at conversational speed.
+
+## Tradeoffs
+
+- Index freshness: the pipeline reindexes on file save, but the design intent for full rebuilds on structural changes was not exercised end to end.
+- Answer grounding limits: answers cite exact file paths and line numbers, but no accuracy figure was measured; grounding quality is design intent, not a benchmarked result.
+- No cross-repo support: the assistant is built around a single repository at a time.
+- Hardware ceiling: CPU-only inference caps the model size and speed that can be served.
+
+## What I would improve
+
+Cross-repo support, GPU-based inference for larger context, a tighter reindexing strategy for dependency or build changes, and an evaluation pass over answer grounding before any accuracy claim is made.
