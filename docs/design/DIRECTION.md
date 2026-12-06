@@ -1,139 +1,345 @@
-# Visual direction — "Operations manual"
+# Visual direction — reference-derived "rose"
 
-**Skill applied:** [`frontend-design`](../skills/frontend-design/SKILL.md) (Anthropic, Apache-2.0).
-**Status:** Final direction for implementation. This overrides the palette and card
-patterns in the planning pack, which hit several of the skill's named AI tells.
+**Status:** Current authoritative visual spec for `mk-portfolio`.
+**Supersedes:** The previous "Operations manual" direction in this file is
+**superseded** in full — its ultramarine palette, serif display treatment,
+left desktop rail, project rows (not cards), no-shadow/no-pill rules, and
+single hero-reveal motion no longer apply. Do not implement against that
+direction. The retained principles from it are listed under
+[Retained rules](#retained-rules); everything visual is replaced below.
+
+**Reference:** layout and visual language only, derived from the reference
+portfolio named in
+`docs/superpowers/specs/2026-12-06-portfolio-restyle-design.md`
+(`https://sonwane-shivani-portfolio.vercel.app/` /
+`https://github.com/sonwaneshivani/sonwane-shivani-portfolio`). We mirror
+structure and tokens in our own code and with our own data. We do not copy
+the reference's identity, content, assets, or keys (see
+[Provenance and honesty](#provenance-and-honesty)).
+
+**Stack context:** Astro 5 + Tailwind CSS 4 + TypeScript + content
+collections, no client framework. Vanilla Astro-native scripts only
+(theme, nav, typewriter, active-section, mailto-compose). No React runtime,
+no EmailJS.
 
 ## Brief
 
-- **Subject:** a full-stack developer who builds a product and then operates it.
-  Song is a music PWA with background audio, token refresh, and cold starts; the
-  Codebase Assistant is a local RAG pipeline. Both are systems with failure modes.
-- **Audience:** a recruiter giving the page 30–90 seconds, and an engineer who opens
-  the case study to check whether the work is real.
-- **Job:** make the engineering legible and make contact obvious. Not a startup
-  landing page.
-- **Constraint:** static, fast, accessible, no third-party scripts.
+- **Subject:** Mukesh Kumar, full-stack developer. Real projects: `Song`
+  (music PWA) and `Codebase Assistant` (local RAG pipeline), kept in the
+  content model with their verified facts.
+- **Audience:** a recruiter scanning the single-page home, and an engineer
+  who opens a case study to check the work is real.
+- **Job:** one-page scroll that looks and behaves like the reference —
+  fixed top nav, rose accent, light/dark, smooth scroll, entrance and
+  hover motion, rounded shadowed cards, pills, icons — with our own
+  content and honesty rules intact.
+- **Constraint:** static, fast, accessible, no third-party scripts, no
+  iframes, SEO/JSON-LD retained, case-study routes retained.
 
-## Pass 1 — token system
+## Token system
 
 ### Color
 
-| Token | Light | Dark | Use |
-| --- | --- | --- | --- |
-| `--paper` | `#EDEFF2` | `#0A0D11` | Page ground. Cool fog, not cream. |
-| `--surface` | `#F7F8FA` | `#11151B` | Raised rows, code blocks, plates. |
-| `--ink` | `#0D1117` | `#E9ECF0` | Text and rules. |
-| `--muted` | `#59626C` | `#9AA4AF` | Secondary text. |
-| `--line` | `#C4CAD1` | `#232A32` | Hairline structure. |
-| `--accent` | `#1D33C4` | `#8C9BFF` | Ultramarine. Links, focus, one plate rule. |
-| `--accent-soft` | `#DEE3FF` | `#171F3D` | Selection, active nav. |
+| Token | Value / class | Use |
+| --- | --- | --- |
+| Accent | `rose-500` `#f43f5e` | Primary accent: active nav, headings' accent word, icons, primary buttons, links on emphasis. |
+| Accent hover | `rose-600` | Hover state for accent buttons/links. |
+| Accent dark | `rose-400` | Accent text/icons in dark mode. |
+| Accent soft pill | `rose-100` background with `rose-600` text | Skill/tech pills and soft accent fills. |
+| Page ground | `bg-white dark:bg-gray-900` | Page background, light and dark. |
+| Ink | `text-gray-900 dark:text-gray-100` | Primary text. |
+| Raised surfaces | `bg-gray-50`, `dark:bg-gray-800`, `dark:bg-gray-950` | Cards, alt sections, footer/deeper surfaces. |
+| Rules | `border-gray-200 dark:border-gray-700` | Card, section, and footer borders. |
 
-No gradients. No second accent. No tinted near-black.
+- Single accent only (rose). No gradients — solid colors only.
+- Muted/secondary text uses the gray scale (`gray-500`/`gray-400` as the
+  muted step in light/dark respectively), never a second hue.
+- Focus indicators must be visible in both modes and must not rely on
+  color alone.
+
+### Dark mode (Tailwind 4, class-based)
+
+- Declare the class variant with Tailwind 4 `@custom-variant dark` and
+  toggle a `.dark` class on `<html>`. Set `color-scheme` for the active
+  scheme (`light` / `dark`) so native controls and scrollbars follow.
+- Resolution order: persisted user choice (`localStorage`) → system
+  preference (`prefers-color-scheme`) → light.
+- No FOUC: a small inline script in `<head>` applies `.dark` (and
+  `color-scheme`) before first paint, reading storage then the media
+  query. The toggle (`aria-pressed`, sun/moon icon with an accessible
+  label) persists the choice and follows system changes only while no
+  explicit choice is stored.
+- Dark tokens: `dark:bg-gray-900` page, `dark:text-gray-100` ink,
+  `dark:bg-gray-800`/`dark:bg-gray-950` surfaces,
+  `dark:border-gray-700` rules, `rose-400` accent.
+
+### Radius, shadow, motion tokens
+
+- Radius: `rounded-xl` (large cards/panels), `rounded-lg` (cards,
+  buttons, inputs), `rounded-md` (small controls), `rounded-full`
+  (pills, avatar/monogram chips).
+- Shadow: `shadow-md` at rest, `hover:shadow-xl` on interactive cards.
+- Interactive affordance: `hover:scale-105` on cards where the reference
+  scales them (respect reduced motion, below).
+- Transitions are short and transform/opacity-based (entrance reveal,
+  hover lift/scale, active-nav underline). Nothing animates layout.
 
 ### Type
 
-- **Display:** Instrument Serif 400. Hero, section headings, project titles, metric
-  values. It carries the editorial voice.
-- **Text/UI:** Instrument Sans 400/500/600. Body, navigation, labels, buttons.
-- **Code:** system monospace, only inside `pre`/`code`.
+- **Home:** system sans stack (`font-sans` system fonts) — reference
+  faithfulness. No webfont is loaded for the home page chrome.
+- **Case studies:** the existing Instrument Serif / Instrument Sans
+  pairing may be retained for `/projects/<slug>/` case-study body and
+  titles. This is a reversible choice noted for fidelity, not a fidelity
+  requirement; whatever is kept must stay legible and meet contrast in
+  both modes.
+- Code: system monospace, only inside `pre`/`code`.
+- Scale follows the reference's utility scale (e.g. section H2
+  `text-2xl md:text-4xl`, hero display larger and extrabold) rather than a
+  bespoke clamp system. Body copy stays readable, max line length only
+  where prose needs it (case studies).
 
-The two families are a designed pair and are clearly distinct. No third webfont.
+### Layout containers and page geometry
 
-| Role | Size | Notes |
-| --- | --- | --- |
-| Hero | `clamp(3.4rem, 7.5vw, 6.8rem)` | line-height 0.92, tracking -0.02em |
-| H2 | `clamp(2rem, 3.6vw, 3rem)` | line-height 1.02 |
-| H3 | `1.25rem` | sans 600 |
-| Body | `1.0625rem / 1.7` | max 68ch |
-| Label | `0.78rem` sans 500 | sentence case, no tracking, muted |
+- Content widths: `max-w-5xl` (narrow centered sections such as About),
+  `max-w-6xl`, and `max-w-7xl` (page/nav container). Pick per section to
+  match the reference density; never hard-code pixel widths.
+- Fixed top navigation overlays the page, so `<main>` carries `pt-20`
+  and every anchored section carries `scroll-mt-20` so targets are not
+  hidden under the fixed nav.
+- Page-wide: `overflow-x` guard (`overflow-x: hidden` on the root) plus
+  `min-w-0` / `overflow-wrap` discipline inside cards and pills, so long
+  emails, URLs, and tech lists never create horizontal scrolling at
+  375 / 768 / 1280px.
+- Smooth scrolling: `scroll-behavior: smooth` on the root, disabled
+  under `prefers-reduced-motion` (see Motion).
+- Spacing: generous section padding (`py-16`–`py-24` range); centered
+  section intros where the reference centers them.
 
-Serif body is not used; sans body keeps dense case-study text readable.
+## Page structure
 
-### Layout
+Single-page home `/`, in this order. Anchor `id`s are the six section ids
+(`hero`, `about`, `skills`, `experience`, `projects`, `contact`); Navbar
+and Footer render outside `<main>` sections.
 
-- 1200px max, gutters 24 / 40 / 64px. Left aligned, never centered.
-- **Desktop rail (≥1024px):** a 160px left column with the name, three nav links,
-  and a short availability line, separated from content by a 1px rule. It is real
-  navigation, not decoration. Below 1024px it collapses into a top bar.
-- **Hero:** an oversized serif statement across the content column, then a two-column
-  readout: intro paragraph on the left, a bordered fact table on the right with the
-  rows `Currently`, `Focus`, `Based`, `Open to`.
-- **Projects are rows, not cards.** Each row: 120px cover plate, title, tagline,
-  year, stack as plain text. Hairline between rows. The whole row is a link; only
-  the title underlines on hover.
-- **Metrics:** a ruled table, top and bottom borders, four cells. Value in serif,
-  label in sans. No boxes, no shadows.
-- **Stack:** comma-separated plain text. No pill components.
-- **Buttons:** 2px radius, 44px minimum height; primary is ink fill, secondary is a
-  1px border. No arrow glyphs appended.
-- **No shadows, no rounded card kit, no gradient washes, no glassmorphism.**
+| Order | Section | `id` | Notes |
+| --- | --- | --- | --- |
+| 1 | Navbar | — (fixed) | See below. |
+| 2 | Hero | `hero` | |
+| 3 | About | `about` | |
+| 4 | Skills | `skills` | |
+| 5 | Education & Certifications | `experience` | Nav slot keeps `id=experience` but is labelled Education & Certifications. |
+| 6 | Projects | `projects` | Links into our `/projects/<slug>/` case studies. |
+| 7 | Contact | `contact` | mailto-compose; no EmailJS. |
+| 8 | Footer | — | |
 
-```
-┌────────────┬──────────────────────────────────────────────┐
-│ name       │  I build full-stack products and own what    │
-│ work       │  happens after deploy.                       │
-│ about      │                                              │
-│ contact    │  intro paragraph          │ Currently  Song │
-│            │                           │ Focus      ...  │
-│ open to    │  [read case study] [résumé]│ Based     ...  │
-├────────────┴──────────────────────────────────────────────┤
-│ Selected work                                             │
-│ [plate] Song — tagline                    2025  React ... │
-│ ───────────────────────────────────────────────────────── │
-│ [plate] Codebase Assistant — tagline      2025  Python ...│
-├───────────────────────────────────────────────────────────┤
-│ Working notes   (three statements separated by rules)     │
-├───────────────────────────────────────────────────────────┤
-│ About           (prose + definition list)                 │
-├───────────────────────────────────────────────────────────┤
-│ Contact         (large serif line, email link)            │
-└───────────────────────────────────────────────────────────┘
-```
+Restyle sweep: the same tokens apply site-wide — home, `/projects`,
+case-study pages, and 404 — while case-study routes, content model, and
+SEO contracts are kept.
 
-### Principles
+### Navbar
 
-1. **One memorable move.** The oversized serif opening and the instrument-readout
-   fact table. Everything around them is quiet.
-2. **Structure is information.** The rail navigates, the ruled table compares
-   metrics, the row list is a work index. No device without a job.
-3. **Type does the work.** Hierarchy comes from size, family, and whitespace, not
-   from borders, icons, or chips.
-4. **Motion answers action.** One 400ms hero reveal; hover underlines on links.
-   Nothing animates on scroll. `prefers-reduced-motion` disables the reveal.
-5. **Copy is design.** Sentence case, active voice, no filler, no middle-dot strings.
+- Fixed top bar: `bg-white/90 dark:bg-gray-900/90 backdrop-blur` with a
+  bottom border (`border-gray-200 dark:border-gray-700`), inner container
+  `max-w-7xl`.
+- Content: monogram/logo wordmark, six section links in order
+  (Home/`hero`, About/`about`, Skills/`skills`,
+  Education & Certifications/`experience`, Projects/`projects`,
+  Contact/`contact`), and the theme toggle.
+- Active link: `rose-500` text plus a short underline bar (`h-0.5` rose),
+  driven by scroll-spy; expose `aria-current` for the active section.
+- Mobile: reference-style dropdown menu, implemented accessibly —
+  button with `aria-expanded`/`aria-controls`, Esc closes, focus returns
+  to the button, choosing a link closes the menu, fully keyboard
+  operable. No native-`summary` assumptions.
+- Nav links are real anchors to the section `id`s; with `scroll-mt-20`
+  and `pt-20` they land correctly under the fixed bar at every width.
 
-## Pass 2 — critique against the skill's known tells
+### Hero (`id="hero"`)
 
-| Tell | In the original plan | Decision |
-| --- | --- | --- |
-| Warm cream + terracotta accent | `#F7F4EE` + `#D8432B` | Replaced with cool fog `#EDEFF2` and ultramarine `#1D33C4`. |
-| Tracked all-caps eyebrows | `.eyebrow` on every section | Removed. Section headings stand alone; the rail carries navigation. |
-| Middle-dot meta strings | `React · Node.js · PostgreSQL · Cloudflare` | Replaced with a sentence or a ruled fact table. |
-| SaaS-card kit | `.card` with radius + shadow on every block | Removed. Rows, rules, and plates only. One radius value (2px) for controls. |
-| Numbered markers 01/02/03 | "How I work" principles | Removed; the three notes are not a sequence. |
-| Arrow appended to links | `→` on every CTA | Removed. Labels state the action. |
-| Per-section fade-up | Suggested in plan CSS | Removed; single hero reveal only. |
-| Near-black + one bright accent | Dark cover art | Cover rebuilt as a paper-ground plate so it matches the site. |
+- Layout: `flex-col-reverse md:flex-row`, `min-h-[95vh]`-class tall hero,
+  content on one side, monogram on the other, vertically centered.
+- Type: H1 in the accent treatment, H2 extrabold naming the person
+  (`Mukesh Kumar`), H3 rose typewriter line. Typewriter phrases must be
+  evidenced roles only (e.g. full-stack developer, frontend, backend,
+  AI/ML) — no invented titles or employers.
+- Avatar: generated typographic monogram `MK` in a rounded (`rounded-xl`)
+  tile. **No fabricated portrait/photo** — there is no real portrait.
+- Scroll-down affordance: a small pill/chevron linking to `#about`
+  (bounce animation, disabled under reduced motion).
+- Entrance motion on load; see Motion for the reduced-motion contract.
 
-What remains intentionally: hairline rules. They are used for structure (rail, work
-index, metric table), not as a broadsheet decoration, and the generous spacing and
-serif display keep the page from reading as a newspaper.
+### About (`id="about"`)
 
-## Copy adjustments required by this direction
+- Centered intro (`max-w-5xl`): two-tone section heading (accent word in
+  `rose-500`), intro paragraph, italic quote drawn from real copy only.
+- Three `rounded-xl shadow-md hover:shadow-xl hover:scale-105` cards
+  with rose icons: **Education** (St. Martin's Engineering College,
+  expected 2027, CGPA 8.34), **Building** (current project work —
+  Song / Codebase Assistant; no employer is invented in place of a
+  "current role"), and **Certifications** (real certificates only).
+- Primary rose button linking to our résumé
+  (`/resume/Mukesh-Kumar-Resume.pdf`).
 
-- Hero: **"I build full-stack products and own what happens after deploy."**
-  Subhead names the person, the place, and the actual surfaces: React and Node on
-  top, Postgres policies and background audio underneath.
-- Remove the proof strip. Replace with the fact table.
-- `principles` data loses its `number` field.
-- `SectionHeading` loses the eyebrow by default; an optional `label` renders in
-  sentence case sans, only where it aids navigation.
-- CTA labels: "Read the Song case study", "Download résumé", "Email Mukesh".
-- Footer: plain links, no taglines.
+### Skills (`id="skills"`)
+
+- Heading plus summary line; skill groups (Frontend / Backend / Data /
+  AI & ML / Tools) rendered as `rounded-lg shadow` skill cards with rose
+  icons and `flex-wrap` pill/card lists.
+- **Evidence only:** skills come from our project stacks and About tech
+  list. No items borrowed from the reference, no invented tools, and no
+  proficiency percentages or rankings without a source.
+
+### Education & Certifications (`id="experience"`)
+
+- The reference's "Experience" slot is renamed **Education &
+  Certifications**; the anchor stays `id="experience"` so nav/order
+  contracts hold, but no employment is claimed anywhere in it.
+- Layout: `grid md:grid-cols-2`, cards `rounded-xl shadow border`
+  (`border-gray-200 dark:border-gray-700`).
+- Content: real education (St. Martin's Engineering College, expected
+  2027, CGPA 8.34) and real certifications (Oracle OCI AI Foundations
+  Associate, Dec 2026; Aviatrix ACE Multicloud Network Associate,
+  Jan 2026; Automation Anywhere Certified Advanced Automation
+  Professional, Feb 2026).
+- No fabricated company logos, employer names, dates, or achievements.
+  Where a logo/avatar tile is needed, use our generated monogram or no
+  tile. Checkmarks and tech pills (`rounded-full`) may decorate real
+  items only.
+
+### Projects (`id="projects"`)
+
+- Heading plus `grid md:grid-cols-2 xl:grid-cols-3` of project cards
+  (`rounded-lg shadow-md hover:shadow-xl hover:scale-105`). With two
+  current projects the grid naturally reads as two columns.
+- Card anatomy: cover image area (`h-40`, `rounded`, our generated
+  `cover.webp` only — see Retained rules), title, tagline, real
+  metrics where the content model evidences them, tech pills
+  (`rounded-full`, `rose-100`/`rose-600` or neutral gray), and actions.
+- Actions are honest per project: `Live demo` / `Source` render only
+  when a real link exists in the data; otherwise the action is
+  `Read case study` into `/projects/<slug>/`. Never invent a demo or
+  repository link.
+- Keep `data-project-card` / `data-tags` filtering behavior from the
+  existing projects UI; filtering must remain keyboard accessible.
+
+### Contact (`id="contact"`)
+
+- Layout: `grid md:grid-cols-2` — contact details one side, form card
+  (`rounded-lg shadow border`) the other.
+- Details: rose icons with labelled rows — real email
+  (`mukeshkumar924725@gmail.com`), location (Hyderabad, India), and
+  socials that exist (Email, GitHub
+  `https://github.com/mk90909876-art`). No LinkedIn/LeetCode or other
+  profiles are invented.
+- Form: Name / Email / Message fields with visible labels, and a rose
+  submit that **composes a `mailto:`** (`subject`/`body` built from the
+  fields) and opens the user's mail client. **No EmailJS, no backend,
+  no fake "message sent" success state** — copy must not claim delivery.
+- Client-side validation messages are text, associated with their
+  fields, and operable by keyboard.
+
+### Footer
+
+- Top border (`border-gray-200 dark:border-gray-700`), centered stack:
+  "Designed and developed by Mukesh Kumar", `© year` line, and social
+  icon links (Email, GitHub) with accessible labels.
+- Real links only; no tracked all-caps microcopy.
+
+## Motion
+
+- **Entrance:** sections/cards reveal on entry (fade/slide, short,
+  ease-out). Opacity/transform only; reserve layout space so reveals
+  never cause CLS.
+- **Hover:** `hover:shadow-xl` and `hover:scale-105` on cards;
+  accent-shift (`rose-500` → `rose-600`) on primary actions; active-nav
+  underline. Transitions on transform/opacity/color only.
+- **Typewriter:** loops phrases with a `|` caret, behind an
+  `aria-hidden` animated span, accompanied by one static sentence that
+  carries the same meaning for assistive tech; reserve the line's
+  height so text swapping causes no CLS.
+- **Reduced motion** (`prefers-reduced-motion`): entrance animations,
+  hover scaling, the scroll-down bounce, smooth scrolling, and the
+  typewriter are all disabled. The typewriter renders its first phrase
+  as static text. Content must be fully present and readable with all
+  motion off — nothing is revealed-only-by-animation.
+
+## Icons
+
+- Inline SVG icons (`aria-hidden="true"`; the adjacent label carries the
+  meaning), rose-tinted where the reference uses rose icons. Link icons
+  always pair with visible or `sr-only` text labels.
+- Generic glyphs drawn in our own code are preferred. If Lucide or
+  Simple Icons assets are vendored, keep the attribution NOTICE with
+  them; no uncredited icon sets.
+- No reference-repo assets, logos, or screenshots are used, branded or
+  otherwise.
+
+## Provenance and honesty
+
+- **Mirror layout + visual language, not content.** Do not copy the
+  reference's name, bio, education, employers, hackathons, résumé PDF,
+  avatar, company logos, project images, social profiles,
+  EmailJS keys, or any other content.
+- The reference repository tracks no license (all rights reserved):
+  take **no verbatim code, copy, or assets** from it. Reimplement
+  equivalent structure in our own code.
+- **Own data** used instead: `Mukesh Kumar`,
+  `mukeshkumar924725@gmail.com`, `https://github.com/mk90909876-art`,
+  repo `mukesh-portfolio`, résumé
+  `public/resume/Mukesh-Kumar-Resume.pdf`, St. Martin's Engineering
+  College (expected 2027, CGPA 8.34), and the three certifications
+  listed under Education & Certifications. Project facts/metrics stay
+  as verified in the content model (`Song`: `320 kbps` / `5` / `3` /
+  `100`; `Codebase Assistant`: `20 tok/s` / `0` / `3B/7B` /
+  `AST-aware`) — no new metrics, accuracy, user-count, or benchmark
+  claims are invented for the restyle.
+- Sentence case for copy and labels; clean labels without tracked
+  all-caps (there is **no `.eyebrow` all-caps requirement** — the old
+  eyebrow pattern is removed, and section headings stand alone).
+- Mark design intent as design intent: anything aspirational (e.g.
+  planned media or metrics) is labelled as such, never presented as
+  shipped fact.
+
+## Retained rules
+
+From the superseded direction, these rules survive unchanged:
+
+- **No gradients.** Solid rose/gray colors only.
+- **No `<video>`, no iframes.** No embedded players or third-party
+  frames anywhere (including case studies); demos are `link-only`.
+- **No fake media.** No fabricated portrait (hero uses the generated
+  `MK` monogram), screenshots, video, or metrics. Project covers are
+  the generated `cover.webp` plates; media renders only when real
+  media exists in the data (`demo.mode: link-only` until then).
+- **SEO** retained: per-page titles/descriptions, canonical URLs,
+  JSON-LD, security headers, static Cloudflare deploy.
+- **Accessibility:** keyboard operable throughout (nav, mobile menu,
+  theme toggle, filters, form), visible focus, `aria` labelling,
+  skip link, `prefers-reduced-motion` honored, WCAG-conscious contrast
+  in both modes.
+- **No horizontal overflow** at mobile/tablet/desktop widths
+  (root `overflow-x` guard, `min-w-0`, wrapping pills/text).
+- **Honesty** in content (above): evidenced skills only, no invented
+  employment or logos, no fake links or delivery claims.
+
+## Adopted from the reference (explicit)
+
+Adopt the reference's cards/pills/shadows/icons system wholesale as the
+visual kit — `rounded-xl/lg/md` cards with `shadow-md` →
+`hover:shadow-xl` (+ `hover:scale-105`), `rounded-full` tech pills,
+rose icon chips, two-tone section headings, fixed `backdrop-blur` nav,
+and the gray/rose token pairing — reimplemented in Astro/Tailwind 4
+with our data. This adoption overrides the superseded direction's
+"rows, not cards / no pills / no shadows" stance.
 
 ## Asset implications
 
-- OG cards and the Song cover must be regenerated with the light palette and the
-  new copy. The cover becomes a paper-ground plate with an ultramarine arc.
-- Screenshots and tour video remain deferred until real Song media exists.
+- Hero media is the generated typographic monogram (no photo to source).
+- Project covers remain the generated `cover.webp` plates, restyled to
+  the rose/gray tokens; they are placeholders for real media, never
+  presented as screenshots.
+- OG/social imagery, if regenerated, uses the rose/gray tokens and real
+  copy.
+- Screenshots and tour video remain deferred until real Song media
+  exists; `link-only` demos link out rather than embedding.
