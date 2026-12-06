@@ -1,0 +1,50 @@
+---
+import SkillCard from '../SkillCard.astro';
+import { skillGroups } from '../../data/skills';
+
+/**
+ * Skills (`id="skills"`): two-tone "My Skills" heading, a summary line
+ * naming the real projects, then Frontend / Backend / Data / AI & ML /
+ * Tools groups of `SkillCard`s (`flex flex-wrap`). The inventory comes
+ * from `src/data/skills.ts` — our project stacks plus the tech lists that
+ * were removed from the old About section; nothing borrowed, nothing
+ * invented.
+ */
+---
+
+<section
+  id="skills"
+  class="scroll-mt-20 bg-white px-6 py-20 dark:bg-gray-950 md:px-16"
+  aria-labelledby="skills-title"
+>
+  <div class="mx-auto max-w-7xl">
+    <h2
+      id="skills-title"
+      class="text-center text-3xl font-bold text-gray-900 dark:text-white md:text-4xl"
+    >
+      My <span class="text-rose-500 dark:text-rose-400">Skills</span>
+    </h2>
+
+    <p
+      class="mx-auto mt-4 max-w-3xl text-center text-gray-600 dark:text-gray-400"
+    >
+      Technology I have used to build Song and Codebase Assistant — from
+      interfaces and APIs to local AI and the tools around them.
+    </p>
+
+    {
+      skillGroups.map((group) => (
+        <div data-skill-group class="mt-12">
+          <h3 class={`mb-6 text-xl font-semibold md:text-2xl ${group.headingClass}`}>
+            {group.title}
+          </h3>
+          <ul class="flex flex-wrap gap-4">
+            {group.skills.map((skill) => (
+              <SkillCard name={skill.name} icon={skill.icon} />
+            ))}
+          </ul>
+        </div>
+      ))
+    }
+  </div>
+</section>

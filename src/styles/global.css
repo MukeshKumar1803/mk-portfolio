@@ -24,6 +24,7 @@
   --color-rose-400: #fb7185;
   --color-rose-500: #f43f5e;
   --color-rose-600: #e11d48;
+  --color-rose-700: #be123c;
 
   /* Gray scale */
   --color-gray-50: #f9fafb;
@@ -361,9 +362,14 @@
     min-width: 0;
   }
 
-  /* Tech/skill pill: rounded-full, rose-100 bg with rose-600 text. */
+  /*
+   * Tech/skill pill: rounded-full, rose-100 bg with rose-700 text.
+   * Rose-600 on rose-100 is 3.91:1 (fails AA at text-sm); rose-700 is
+   * 5.24:1 — fixed per the Task 2 ledger before first rendering use
+   * (Skills, Task 7).
+   */
   .pill {
-    @apply inline-flex max-w-full items-center gap-1.5 rounded-full bg-rose-100 px-3 py-1 text-sm font-medium text-rose-600 dark:bg-rose-950 dark:text-rose-400;
+    @apply inline-flex max-w-full items-center gap-1.5 rounded-full bg-rose-100 px-3 py-1 text-sm font-medium text-rose-700 dark:bg-rose-950 dark:text-rose-400;
     overflow-wrap: anywhere;
   }
 

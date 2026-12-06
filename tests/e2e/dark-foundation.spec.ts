@@ -91,11 +91,12 @@ test('rose component classes and container apply foundation tokens', async ({ pa
   expect(styles.card.borderColor).toBe('rgb(229, 231, 235)');
   expect(styles.card.boxShadow).not.toBe('none');
 
-  // .pill: rounded-full, rose-100 bg with rose-600 text
+  // .pill: rounded-full, rose-100 bg with rose-700 text (rose-600 was
+  // 3.91:1, fails AA at text-sm; rose-700 is 5.24:1 — Task 7 fix)
   // (computed as a huge px value in Chromium for the `full` radius)
   expect(Number.parseFloat(styles.pill.borderRadius)).toBeGreaterThanOrEqual(9999);
   expect(styles.pill.background).toBe('rgb(255, 228, 230)');
-  expect(styles.pill.color).toBe('rgb(225, 29, 72)');
+  expect(styles.pill.color).toBe('rgb(190, 18, 60)');
 
   // .btn-rose: rose-600 bg, white text (rose-500/white is 3.67:1, fails AA
   // at button size; rose-600/white is 4.70:1 — fixed in Task 6)
