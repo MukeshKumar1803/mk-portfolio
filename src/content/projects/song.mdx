@@ -1,0 +1,60 @@
+---
+title: Song
+tagline: A private music player that keeps playing when the phone locks.
+summary: Song is an installable, full-stack music PWA. It streams at up to 320 kbps, syncs likes and playlists through Supabase, and treats mobile background audio as a first-class engineering problem.
+role: Solo developer — product, frontend, API, database, deployment
+timeframe: 2025 — present
+status: live
+featured: true
+order: 1
+draft: false
+
+stack:
+  - React 19
+  - Vite 7
+  - Tailwind CSS 4
+  - Zustand 5
+  - React Router 7
+  - Node.js
+  - Express 4
+  - Supabase
+  - PostgreSQL
+  - JWT
+  - PWA
+  - Cloudflare Pages
+  - Render
+
+metrics:
+  - value: 320 kbps
+    label: Maximum stream quality
+  - value: "5"
+    label: RLS-protected tables
+  - value: "3"
+    label: Rate-limit tiers
+  - value: "100"
+    label: Track history cap per user
+
+links:
+  live: https://song-frontend.pages.dev/
+  source: https://github.com/mk90909876-art/Song-Frontend
+  secondarySource: https://github.com/mk90909876-art/Song-Backend
+  secondaryLabel: Backend source
+
+gallery: []
+
+demo:
+  mode: link-only
+  note: The live API runs on Render's free tier. After idle, the first request can take up to a minute to wake.
+
+problem: Consumer music apps are built for ad inventory, not the listener. Song asks whether a browser player can feel native enough to install — and what it takes to keep working when the network, token, or operating system gets in the way.
+
+highlights:
+  - One audio element plus a silent Web Audio buffer keeps background playback alive without stealing Media Session.
+  - A single-flight Axios refresh queue and BroadcastChannel sync prevent concurrent 401 stampedes and cross-tab token drift.
+  - Optimistic Zustand mutations with a localStorage cache make likes and playlists instant while Supabase RLS remains the authorization boundary.
+  - A custom service worker, manifest, iOS splash screens, and app shortcuts make the PWA installable and repeat visits fast.
+  - Helmet, HSTS, a CORS allowlist, Zod validation, and three rate-limit tiers harden a free-tier Express API.
+---
+
+Song is a full-stack, installable music player. This entry is expanded into the
+complete case study in a later step.
