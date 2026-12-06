@@ -40,11 +40,19 @@ links:
   secondarySource: https://github.com/mk90909876-art/Song-Backend
   secondaryLabel: Backend source
 
+cover: ../../assets/projects/song/cover.webp
+coverAlt: "Song cover: the word Song in large serif type above the tagline 'A private music player that keeps playing when the phone locks,' with three blue arcs on a pale background."
+
 gallery: []
 
 demo:
   mode: link-only
-  note: The live API runs on Render's free tier. After idle, the first request can take up to a minute to wake.
+  note: Open the live app to try Song — there is no public tour video yet. The live API runs on Render's free tier. After idle, the first request can take up to a minute to wake.
+
+seo:
+  title: Song — Full-stack music PWA case study | Mukesh Kumar
+  description: How I built Song, an installable music PWA with background audio, single-flight JWT refresh, optimistic sync, and a Supabase RLS backend.
+  image: /og/song.png
 
 problem: Consumer music apps are built for ad inventory, not the listener. Song asks whether a browser player can feel native enough to install — and what it takes to keep working when the network, token, or operating system gets in the way.
 
@@ -56,5 +64,178 @@ highlights:
   - Helmet, HSTS, a CORS allowlist, Zod validation, and three rate-limit tiers harden a free-tier Express API.
 ---
 
-Song is a full-stack, installable music player. This entry is expanded into the
-complete case study in a later step.
+import Callout from '../../components/Callout.astro';
+import ArchitectureDiagram from '../../components/ArchitectureDiagram.astro';
+
+## The problem
+
+Consumer music apps are built for ad inventory, not for the listener. They are
+heavy, platform-locked, and fragile on mobile: browsers suspend background tabs,
+third-party APIs change shape without notice, and one expired token can interrupt
+playback.
+
+Song asks whether a browser-based player can feel native enough to install — and
+what it takes to keep it working when the network, the token, or the operating
+system gets in the way.
+
+## Constraints
+
+- Installable PWA on iOS and Android, with a standalone display mode.
+- Background and lock-screen playback with Media Session controls.
+- No loss of likes, playlists, or queue state on transient failures.
+- Upstream music credentials and the service-role key never reach the browser.
+- Free-tier hosting for both the static frontend and the API.
+- One codebase that works on desktop and a 375 px phone.
+
+## What I built
+
+Song ships as a React 19 PWA with a Node/Express API and a Supabase data layer.
+The product includes search across songs, artists, and playlists; liked songs;
+custom playlists; play history; a smart auto-queue; dark, light, and system
+themes; Spotify playlist import; and an installable PWA shell.
+
+The interesting work is underneath those screens.
+
+## Architecture
+
+<ArchitectureDiagram />
+
+The browser owns presentation and playback state. Zustand stores the player,
+auth, and library; a single `<audio>` element owns sound; a service worker owns
+the shell cache. The Express API verifies Supabase JWTs, applies rate limits and
+Zod validation, and talks to Postgres. Row-level security is the final
+authorization boundary, so a bug in the UI cannot expose another user's library.
+Audio URLs are resolved through the API and streamed from the CDN.
+
+## Keeping audio alive
+
+**Problem.** Mobile browsers suspend background tabs and reclaim memory. A second
+`<audio>` element can steal the Media Session, so lock-screen controls stop
+controlling the real player. The OS also ducks or pauses audio when it thinks the
+tab is idle.
+
+**Decision.** `playerStore` owns exactly one `<audio>` element. A silent looping
+buffer in a Web Audio `AudioContext` keeps the session alive without creating a
+second media element. A wake lock is requested during playback, a volume nudge
+runs every three seconds to resist ducking, and `visibilitychange` resumes the
+context, re-acquires the wake lock, and recovers playback if the OS ended the
+track. Media Session metadata and action handlers are registered once and updated
+per track.
+
+**Tradeoff.** The silent buffer costs a small amount of battery. The volume nudge
+is a heuristic, not a platform API. iOS still imposes its own background limits,
+so this is tested on real devices rather than assumed from a desktop emulator —
+and Media Session support still varies by platform.
+
+**Result.** Playback continues across lock-screen and app-switch transitions on
+the tested devices, and notification controls operate the same element the UI
+does.
+
+## One refresh, many waiters
+
+**Problem.** A screen can fire several authenticated requests at once. If the
+access token expires, every request receives a 401. Without coordination, each one
+starts a refresh; refresh-token rotation invalidates the others, and the user is
+logged out mid-session.
+
+**Decision.** The Axios response interceptor keeps one `isRefreshing` flag and a
+`failedQueue`. The first 401 starts a refresh through a bare Axios client with no
+interceptors. Later 401s join the queue. When the refresh succeeds, the queue is
+flushed with the new token and each request is retried once.
+
+```js
+if (isRefreshing) {
+  return new Promise((resolve, reject) =>
+    failedQueue.push({ resolve, reject }),
+  ).then((token) => {
+    original.headers.Authorization = `Bearer ${token}`;
+    return api(original);
+  });
+}
+```
+
+`BroadcastChannel` shares the new token pair with other tabs. Only a definitive
+4xx refresh failure logs out; a network error does not.
+
+**Tradeoff.** The queue is in-memory per tab; a hard crash still requires a fresh
+login. Cross-tab sync covers the common multi-tab case, not an offline browser
+restart.
+
+**Result.** No refresh stampede, no spurious logout on a flaky connection, and
+tabs converge on one token pair.
+
+## Optimistic library, server truth
+
+**Problem.** Waiting for a round trip before a heart fills makes the app feel slow.
+Reading the library on every launch makes it feel network-bound. Trusting the
+client for authorization would be unsafe.
+
+**Decision.** Zustand applies like and playlist mutations locally first and
+persists a cache to `localStorage` for instant paint. The request runs in the
+background; a failure rolls the state back and surfaces a toast. Supabase RLS
+enforces ownership on every row, and the service-role key stays on the server.
+
+**Tradeoff.** Conflicts are last-write-wins per user. There is no merge UI for two
+offline devices editing the same playlist.
+
+**Result.** Instant feedback, a library that survives reloads, and an
+authorization boundary that does not depend on the UI being correct.
+
+## PWA without a framework
+
+**Problem.** A browser tab is easy to close and easy to forget. An installed app
+needs an icon, a splash screen, a standalone window, and a shell that loads
+without a network round trip.
+
+**Decision.** Song ships a web app manifest, a custom service worker with a
+cache-first shell, iOS startup images for the common device sizes, and app
+shortcuts for Search and Library.
+
+<Callout type="warning" title="Offline means the shell">
+The service worker caches the app shell. It does not cache the catalog or the
+audio stream. "Offline" here is a fast, reliable launch — not offline music.
+</Callout>
+
+**Tradeoff.** Cache invalidation needs a version bump when the shell changes.
+An offline music promise would require a different storage and licensing model.
+
+**Result.** Installable on Android and iOS, standalone display, and a fast repeat
+visit even on a weak connection.
+
+## Security posture
+
+- Supabase row-level security on five user tables.
+- Service-role key used only on the server.
+- Helmet with HSTS, clickjacking protection, and no MIME sniffing.
+- Explicit CORS allowlist for the production frontend and local development.
+- Three rate-limit tiers: API, auth, and music.
+- Zod body validation and a 10 KB JSON limit.
+- A strict CSP on the frontend; no third-party runtime scripts.
+
+## What shipped
+
+- Up to 320 kbps streaming with a single persistent audio session.
+- Lock-screen and notification controls through the Media Session API.
+- Search across songs, artists, and playlists, with artist drill-down and
+  playlist preview/import.
+- Liked songs, custom playlists, play history, and an auto-refilling queue.
+- Spotify playlist import: server extracts metadata, client matches tracks on
+  JioSaavn.
+- Dark, light, and system themes; session and queue persistence across reloads.
+- Installable PWA with an offline shell, iOS splash screens, and app shortcuts.
+- JWT auth with silent refresh, cross-tab sync, and a queued-retry interceptor.
+- Frontend on Cloudflare Pages; API on Render.
+
+## What I would improve
+
+- **Guest/demo mode.** A read-only, seeded demo would let a recruiter try the
+  product without creating an account.
+- **A licensed catalog.** The unofficial JioSaavn API is an educational
+  dependency, not a commercial foundation.
+- **Route-level code splitting.** The current app imports every page eagerly.
+- **End-to-end playback tests.** Background audio and Media Session behavior need
+  a real-device test matrix.
+- **Move off free-tier cold starts.** A small always-on API or an edge cache
+  would remove the first-request wait.
+- **Observability without surveillance.** Structured server logs and error
+  reporting, with no third-party trackers in the client.

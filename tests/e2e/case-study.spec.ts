@@ -41,3 +41,27 @@ test('case-study page has a breadcrumb and a way back to all projects', async ({
     page.getByRole('link', { name: /all projects/i }),
   ).toHaveAttribute('href', '/projects/');
 });
+
+test('Song case study covers problem, architecture, and improvements without fabricated media', async ({
+  page,
+}) => {
+  await page.goto('/projects/song/');
+
+  await expect(
+    page.getByRole('heading', { name: 'The problem' }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'Architecture' }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'One refresh, many waiters' }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'What I would improve' }),
+  ).toBeVisible();
+
+  await expect(page.locator('iframe')).toHaveCount(0);
+  await expect(
+    page.getByRole('heading', { name: 'Screens' }),
+  ).toHaveCount(0);
+});
