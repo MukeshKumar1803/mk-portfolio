@@ -7,6 +7,20 @@ for (const route of routes) {
   test(`no serious accessibility violations on ${route}`, async ({ page }) => {
     await page.goto(route);
 
+    // Audit the settled page: finish finite entrance animations first so
+    // axe does not measure contrast mid-fade (blended colors). Infinite
+    // animations (the hero scroll bounce) are left running.
+    await page.evaluate(() => {
+      for (const animation of document.getAnimations()) {
+        try {
+          const timing = animation.effect?.getTiming();
+          if (timing && timing.iterations !== Infinity) animation.finish();
+        } catch {
+          // Already finished or not playable; nothing to settle.
+        }
+      }
+    });
+
     const results = await new AxeBuilder({ page })
       .withTags(['wcag2a', 'wcag2aa'])
       .analyze();

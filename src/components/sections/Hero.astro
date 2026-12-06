@@ -1,0 +1,117 @@
+---
+import Monogram from '../Monogram.astro';
+
+/**
+ * Hero (`id="hero"`): greeting (h1, rose), name (h2), evidenced typewriter
+ * line (h3), typographic MK monogram (no fabricated photo), and a bounce
+ * scroll-down pill to `#about`. `pt-20` clearing the fixed nav is owned by
+ * `<main>` in BaseLayout; this section only carries `scroll-mt-20`.
+ */
+const words = [
+  'Full-stack developer',
+  'Frontend',
+  'Backend',
+  'React/Node',
+  'AI/ML',
+] as const;
+const firstWord = words[0];
+---
+
+<section
+  id="hero"
+  class="relative flex min-h-[95vh] flex-col-reverse items-center justify-center gap-10 px-6 py-6 scroll-mt-20 md:flex-row md:px-16 md:py-12"
+>
+  <div class="hero-enter min-w-0 flex-1 text-center md:text-left" data-hero-enter>
+    <h1
+      class="mb-4 text-2xl font-bold text-rose-500 dark:text-rose-400 md:text-4xl"
+    >
+      Hello, I'm
+    </h1>
+    <h2
+      class="mb-6 text-3xl font-extrabold text-gray-900 dark:text-white md:text-5xl"
+    >
+      Mukesh Kumar
+    </h2>
+    <h3
+      aria-label="Full-stack developer"
+      class="min-h-8 text-lg font-medium text-rose-500 dark:text-rose-400 md:min-h-10 md:text-2xl"
+    >
+      <span aria-hidden="true">
+        <span data-typewriter data-words={JSON.stringify(words)}>{firstWord}</span><span
+          data-typewriter-cursor
+          aria-hidden="true"
+          class="motion-reduce:hidden">|</span
+        >
+      </span>
+    </h3>
+    <p class="sr-only" data-typewriter-static>
+      Full-stack developer working across Frontend, Backend, React/Node, and
+      AI/ML.
+    </p>
+  </div>
+
+  <div
+    class="hero-enter flex flex-1 items-center justify-center md:justify-end"
+    data-hero-enter
+    style="animation-delay: 60ms"
+  >
+    <Monogram />
+  </div>
+
+  <span class="absolute bottom-6 left-1/2 -translate-x-1/2">
+    <a
+      href="#about"
+      data-scroll-down
+      aria-label="Scroll down to the About section"
+      class="inline-flex h-11 w-11 animate-bounce items-center justify-center rounded-full border border-rose-500 text-rose-500 transition-colors hover:bg-rose-500 hover:text-white motion-reduce:animate-none dark:border-rose-400 dark:text-rose-400 dark:hover:bg-rose-400 dark:hover:text-gray-950"
+    >
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        class="h-5 w-5"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <path d="m6 9 6 6 6-6"></path>
+      </svg>
+      <span class="sr-only">Scroll down to About</span>
+    </a>
+  </span>
+</section>
+
+<style>
+  .hero-enter {
+    animation: hero-enter 400ms ease-out both;
+  }
+
+  @keyframes hero-enter {
+    from {
+      opacity: 0;
+      transform: translateY(0.75rem) scale(0.98);
+    }
+
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero-enter {
+      animation: none;
+    }
+
+    [data-scroll-down] {
+      animation: none;
+    }
+  }
+</style>
+
+<script>
+  import '../../scripts/typewriter';
+</script>

@@ -5,6 +5,7 @@ import ButtonLink from '../components/ButtonLink.astro';
 import MetricGrid from '../components/MetricGrid.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import SectionHeading from '../components/SectionHeading.astro';
+import Hero from '../components/sections/Hero.astro';
 import { getFeatured, getPublishedProjects, sortProjects } from '../lib/project-utils';
 import { certifications } from '../data/certifications';
 import { principles } from '../data/principles';
@@ -21,52 +22,7 @@ const more = ordered.filter((project) => project.id !== featured?.id).slice(0, 2
 ---
 
 <BaseLayout title={site.defaultTitle} description={site.defaultDescription}>
-  <section class="hero">
-    <div class="container-page">
-      <h1 class="hero-reveal">
-        <span class="hero-display">I build full-stack products and own what happens after deploy.</span>
-        <span class="hero-name">{site.name} — Full-stack developer</span>
-      </h1>
-
-      <div class="hero-readout">
-        <div class="hero-intro">
-          <p class="prose">
-            I'm {site.name}, a {site.role} in {site.location}. I design and ship full-stack
-            products: React and Node on top, Postgres policies and background audio underneath.
-          </p>
-          <div class="mt-8 flex flex-wrap gap-3">
-            {featured && (
-              <ButtonLink href={`/projects/${featured.id}/`}>
-                Explore the {featured.data.title} case study
-              </ButtonLink>
-            )}
-            <ButtonLink href={site.resume} variant="secondary">
-              Download résumé
-            </ButtonLink>
-          </div>
-        </div>
-
-        <dl class="fact-table" aria-label="At a glance">
-          <div>
-            <dt>Currently</dt>
-            <dd>Song, an installable music PWA</dd>
-          </div>
-          <div>
-            <dt>Focus</dt>
-            <dd>Background audio and token resilience</dd>
-          </div>
-          <div>
-            <dt>Based</dt>
-            <dd>{site.location}</dd>
-          </div>
-          <div>
-            <dt>Open to</dt>
-            <dd>{site.availability}</dd>
-          </div>
-        </dl>
-      </div>
-    </div>
-  </section>
+  <Hero />
 
   <section class="container-page py-14" aria-labelledby="work-title">
     <SectionHeading

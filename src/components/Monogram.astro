@@ -1,0 +1,19 @@
+---
+/**
+ * Typographic `MK` monogram tile. There is no real portrait to show, so the
+ * hero avatar is generated type only — never a fabricated photo. Decorative,
+ * hence `aria-hidden` (the person's name is already the hero h2).
+ */
+const { class: className = '' } = Astro.props as { class?: string };
+---
+
+<div
+  data-monogram
+  aria-hidden="true"
+  class:list={[
+    'flex h-48 w-48 select-none items-center justify-center rounded-xl bg-rose-500 text-white shadow-md md:h-64 md:w-64 dark:bg-rose-400 dark:text-gray-950',
+    className,
+  ]}
+>
+  <span class="text-6xl font-extrabold tracking-tight md:text-8xl">MK</span>
+</div>
