@@ -5,6 +5,62 @@
 @import "tailwindcss";
 
 /*
+ * Metric-matched fallback for Instrument Sans (CLS fix, Task 13).
+ *
+ * The webfont uses `font-display: swap`; until it arrives, text paints in
+ * the system sans (Segoe UI on Windows, `system-ui` elsewhere) whose
+ * advances are ~3-7% narrower. On `/projects/` that moves the filter
+ * buttons across flex rows when the swap lands (Lighthouse CLS 0.1153,
+ * attributed solely to the three Instrument Sans faces). These local
+ * faces scale the system font (`size-adjust`, measured per weight in
+ * Chrome against the strings that actually wrap: filter labels at 500,
+ * body/tagline text at 400, card titles at 600; the 500 value is chosen
+ * so the `/projects/` filter rows and the case-study pill rows break at
+ * the same points in both fonts) and override its ascent/
+ * descent with Instrument Sans's own metrics (970/250 per 1000upem,
+ * divided by the size-adjust factor), so the fallback layout matches the
+ * webfont layout and the swap moves nothing. Final rendering is
+ * unchanged: once Instrument Sans loads it is used exactly as before.
+ * Where Segoe UI is unavailable the family simply has no face and the
+ * stack falls through to `system-ui`, as before.
+ */
+@font-face {
+  font-family: "Instrument Sans Fallback";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: local("Segoe UI");
+  size-adjust: 103%;
+  ascent-override: 94.17%;
+  descent-override: 24.27%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Instrument Sans Fallback";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 500;
+  src: local("Segoe UI");
+  size-adjust: 109%;
+  ascent-override: 88.99%;
+  descent-override: 22.94%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Instrument Sans Fallback";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: local("Segoe UI");
+  size-adjust: 107.3%;
+  ascent-override: 90.4%;
+  descent-override: 23.3%;
+  line-gap-override: 0%;
+}
+
+/*
  * Keep docs out of Tailwind's automatic source detection: the plan docs
  * contain example utility strings (including a bracketed gradient utility)
  * that would otherwise be emitted as unused CSS.
@@ -16,7 +72,7 @@
 
 @theme {
   --font-display: "Instrument Serif", Georgia, serif;
-  --font-sans: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Instrument Sans", "Instrument Sans Fallback", ui-sans-serif, system-ui, sans-serif;
   --radius-control: 2px;
 
   /* Rose accent scale */
