@@ -12,7 +12,7 @@ const href = `/projects/${project.id}/`;
 const { title, tagline, stack, timeframe, cover, coverAlt } = project.data;
 ---
 
-<article class="border-t border-line" data-project-card data-tags={stack.join('|')}>
+<article class="min-w-0 border-t border-line" data-project-card data-tags={stack.join('|')}>
   <a
     href={href}
     aria-label={`Read the ${title} case study`}

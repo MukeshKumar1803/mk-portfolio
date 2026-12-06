@@ -60,6 +60,22 @@
     overflow-wrap: break-word;
   }
 
+  html,
+  body {
+    max-width: 100%;
+    overflow-x: clip;
+  }
+
+  .prose,
+  .prose p,
+  .prose li {
+    overflow-wrap: anywhere;
+  }
+
+  [id] {
+    scroll-margin-top: 5rem;
+  }
+
   ::selection {
     background: var(--accent-soft);
     color: var(--ink);
