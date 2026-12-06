@@ -12,3 +12,6 @@ scratch/
 *.log
 .wrangler/
 .dev.vars
+
+.lighthouseci/
+
