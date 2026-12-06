@@ -1,6 +1,66 @@
 import { defineCollection, z } from 'astro:content';
 import { glob } from 'astro/loaders';
 
+/**
+ * Public http(s) URL. Rejects `javascript:`, `data:`, `file:`, etc. so a value
+ * can never be rendered into an `<a href>` or `<img src>` with an unsafe scheme.
+ */
+const httpUrl = z
+  .string()
+  .url()
+  .refine(
+    (value) => {
+      try {
+        const protocol = new URL(value).protocol;
+        return protocol === 'http:' || protocol === 'https:';
+      } catch {
+        return false;
+      }
+    },
+    { message: 'URL must use the http or https scheme' },
+  );
+
+/** Local `/path`, relative `./path`, or http(s) URL for media assets. */
+const mediaSrc = z
+  .string()
+  .min(1)
+  .refine(
+    (value) =>
+      value.startsWith('/') ||
+      value.startsWith('./') ||
+      value.startsWith('http://') ||
+      value.startsWith('https://'),
+    { message: 'media source must be a rooted path, ./ path, or http(s) URL' },
+  );
+
+const demoNote = { note: z.string().optional() };
+
+/**
+ * `demo` is a discriminated union keyed on `mode`. Variants that claim media
+ * must actually carry it. `iframe` requires `src`, but templates for this
+ * project render no iframes; the variant exists for schema completeness.
+ */
+const demoSchema = z
+  .discriminatedUnion('mode', [
+    z.object({ mode: z.literal('link-only'), ...demoNote }),
+    z.object({ mode: z.literal('screenshots'), ...demoNote }),
+    z.object({
+      mode: z.literal('iframe'),
+      src: httpUrl,
+      title: z.string().optional(),
+      ...demoNote,
+    }),
+    z.object({
+      mode: z.literal('video'),
+      video: mediaSrc,
+      webm: mediaSrc.optional(),
+      poster: mediaSrc.optional(),
+      captions: mediaSrc.optional(),
+      ...demoNote,
+    }),
+  ])
+  .optional();
+
 const projects = defineCollection({
   loader: glob({ base: './src/content/projects', pattern: '**/*.{md,mdx}' }),
   schema: ({ image }) =>
@@ -10,7 +70,7 @@ const projects = defineCollection({
       summary: z.string().min(1).max(320),
       role: z.string().min(1),
       timeframe: z.string().min(1),
-      status: z.enum(['live', 'in-progress', 'archived']),
+      status: z.enum(['live', 'in-progress', 'archived', 'completed']),
       featured: z.boolean().default(false),
       order: z.number().int().nonnegative().default(99),
       draft: z.boolean().default(false),
@@ -29,14 +89,20 @@ const projects = defineCollection({
 
       links: z
         .object({
-          live: z.string().url().optional(),
-          source: z.string().url().optional(),
-          secondarySource: z.string().url().optional(),
+          live: httpUrl.optional(),
+          source: httpUrl.optional(),
+          secondarySource: httpUrl.optional(),
           secondaryLabel: z.string().optional(),
         })
-        .default({}),
+        .default({})
+        .refine(
+          (links) => !links.secondaryLabel || Boolean(links.secondarySource),
+          { message: 'secondaryLabel requires secondarySource' },
+        ),
 
       cover: image().optional(),
+      /** Accessible alt text for `cover`; required in practice when cover is set. */
+      coverAlt: z.string().min(1).optional(),
       gallery: z
         .array(
           z.object({
@@ -47,23 +113,13 @@ const projects = defineCollection({
         )
         .default([]),
 
-      demo: z
-        .object({
-          mode: z
-            .enum(['video', 'screenshots', 'iframe', 'link-only'])
-            .default('screenshots'),
-          video: z.string().optional(),
-          webm: z.string().optional(),
-          poster: z.string().optional(),
-          captions: z.string().optional(),
-          note: z.string().optional(),
-        })
-        .optional(),
+      demo: demoSchema,
 
       seo: z
         .object({
-          title: z.string().min(1),
-          description: z.string().min(1),
+          title: z.string().min(1).max(120),
+          description: z.string().min(1).max(320),
+          image: z.string().optional(),
         })
         .optional(),
 

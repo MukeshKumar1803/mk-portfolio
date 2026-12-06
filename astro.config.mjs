@@ -10,7 +10,9 @@ const { PUBLIC_SITE_URL } = loadEnv(
   process.cwd(),
   '',
 );
-const site = PUBLIC_SITE_URL ?? 'https://mukesh-portfolio.pages.dev';
+const fallbackSite = 'https://mukesh-portfolio.pages.dev';
+// Treat empty/whitespace as unset; only the single PUBLIC_SITE_URL var is read.
+const site = (PUBLIC_SITE_URL ?? '').trim() || fallbackSite;
 
 export default defineConfig({
   site,
@@ -20,9 +22,9 @@ export default defineConfig({
   },
   integrations: [
     mdx(),
-    sitemap({
-      filter: (page) => !page.endsWith('/404/'),
-    }),
+    // @astrojs/sitemap already excludes status pages (e.g. /404/) and applies
+    // the trailingSlash format; no custom filter needed.
+    sitemap(),
   ],
   vite: {
     plugins: [tailwindcss()],

@@ -6,7 +6,7 @@ export const site = {
   location: 'Hyderabad, India',
   email: 'mukeshkumar924725@gmail.com',
   github: 'https://github.com/mk90909876-art',
-  url: import.meta.env.PUBLIC_SITE_URL ?? fallbackUrl,
+  url: (import.meta.env.PUBLIC_SITE_URL ?? '').trim() || fallbackUrl,
   resume: '/resume/Mukesh-Kumar-Resume.pdf',
   availability: 'Open to 2027 software engineering internships',
   defaultTitle: 'Mukesh Kumar — Full-stack developer',
