@@ -1,0 +1,208 @@
+---
+import { site } from '../../data/site';
+
+/**
+ * Contact (`id="contact"`): two-tone sentence-case heading, an honest
+ * intro, then `grid md:grid-cols-2` — real contact details (email,
+ * location, Email/GitHub socials only) beside the form card. The form
+ * never sends from this page: `src/scripts/mailto-compose.ts` composes a
+ * `mailto:` in the visitor's own email app. No EmailJS, no backend, and
+ * no fake "message sent" success state.
+ */
+const iconClass = 'h-6 w-6 text-rose-500 dark:text-rose-400';
+const chipClass =
+  'flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-rose-100 dark:bg-rose-950';
+const labelClass = 'block text-sm font-semibold text-gray-900 dark:text-gray-100';
+const inputClass =
+  'mt-2 w-full min-w-0 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-gray-900 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100';
+---
+
+<section
+  id="contact"
+  class="scroll-mt-20 bg-white px-4 py-20 dark:bg-gray-950 md:px-16"
+  aria-labelledby="contact-title"
+>
+  <div class="mx-auto max-w-6xl">
+    <h2
+      id="contact-title"
+      class="text-center text-3xl font-bold text-gray-900 dark:text-white md:text-4xl"
+    >
+      Get in <span class="text-rose-500 dark:text-rose-400">touch.</span>
+    </h2>
+
+    <p
+      class="mx-auto mt-4 max-w-3xl text-center text-gray-600 dark:text-gray-400"
+    >
+      Email is the fastest way to reach me. Use the form and your email app
+      will open with your message addressed to me — nothing is sent from this
+      page.
+    </p>
+
+    <div data-contact-grid class="mt-12 grid gap-10 md:grid-cols-2">
+      <div data-contact-details class="min-w-0">
+        <h3 class="text-2xl font-bold text-gray-900 dark:text-white">Contact details</h3>
+        <p class="mt-3 leading-relaxed text-gray-600 dark:text-gray-400">
+          I'm looking for a 2027 software engineering internship where I can
+          work across the stack. Email is the fastest way to reach me.
+        </p>
+
+        <ul class="mt-8 space-y-5">
+          <li class="flex items-start gap-3">
+            <span class={chipClass}>
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                class={iconClass}
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <rect width="20" height="16" x="2" y="4" rx="2"></rect>
+                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+              </svg>
+            </span>
+            <span class="min-w-0">
+              <span class="block font-semibold text-gray-900 dark:text-gray-100">Email</span>
+              <a
+                href={`mailto:${site.email}`}
+                class="break-all text-gray-600 underline-offset-4 hover:text-rose-600 hover:underline dark:text-gray-400 dark:hover:text-rose-400"
+              >
+                {site.email}
+              </a>
+            </span>
+          </li>
+          <li class="flex items-start gap-3">
+            <span class={chipClass}>
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                class={iconClass}
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0Z"></path>
+                <circle cx="12" cy="10" r="3"></circle>
+              </svg>
+            </span>
+            <span class="min-w-0">
+              <span class="block font-semibold text-gray-900 dark:text-gray-100">Location</span>
+              <span class="text-gray-600 dark:text-gray-400">{site.location}</span>
+            </span>
+          </li>
+        </ul>
+
+        <div data-contact-socials class="mt-8">
+          <h4 class="text-sm font-semibold text-gray-900 dark:text-gray-100">Socials</h4>
+          <ul class="mt-3 flex flex-wrap gap-3">
+            <li>
+              <a href={`mailto:${site.email}`} class="btn-rose-outline gap-2">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  class={iconClass}
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <rect width="20" height="16" x="2" y="4" rx="2"></rect>
+                  <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+                </svg>
+                Email
+              </a>
+            </li>
+            <li>
+              <a
+                href={site.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn-rose-outline gap-2"
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  class={iconClass}
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <path
+                    d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5.39.49.68 1.05.71 1.55"
+                  ></path>
+                  <path d="M9 18c-4.51 2-5-2-7-2"></path>
+                </svg>
+                GitHub
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <form
+        data-contact-form
+        class="min-w-0 rounded-lg border border-gray-200 bg-gray-50 p-6 shadow-md dark:border-gray-700 dark:bg-gray-900 md:p-8"
+      >
+        <div class="space-y-5">
+          <div>
+            <label for="contact-name" class={labelClass}>Name</label>
+            <input
+              id="contact-name"
+              name="name"
+              type="text"
+              autocomplete="name"
+              required
+              class={inputClass}
+            />
+          </div>
+          <div>
+            <label for="contact-email" class={labelClass}>Email</label>
+            <input
+              id="contact-email"
+              name="email"
+              type="email"
+              autocomplete="email"
+              required
+              class={inputClass}
+            />
+          </div>
+          <div>
+            <label for="contact-message" class={labelClass}>Message</label>
+            <textarea
+              id="contact-message"
+              name="message"
+              rows="5"
+              required
+              class={inputClass}></textarea>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-rose mt-6 w-full">Compose email</button>
+
+        <p class="mt-4 text-sm leading-relaxed text-gray-600 dark:text-gray-400">
+          Submitting opens your email app with this message addressed to me —
+          nothing is sent from this page.
+        </p>
+      </form>
+    </div>
+  </div>
+</section>
+
+<script>
+  import '../../scripts/mailto-compose';
+</script>

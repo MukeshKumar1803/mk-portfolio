@@ -1,12 +1,12 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import ButtonLink from '../components/ButtonLink.astro';
 import SectionHeading from '../components/SectionHeading.astro';
 import Hero from '../components/sections/Hero.astro';
 import About from '../components/sections/About.astro';
 import Skills from '../components/sections/Skills.astro';
 import Experience from '../components/sections/Experience.astro';
 import Projects from '../components/sections/Projects.astro';
+import Contact from '../components/sections/Contact.astro';
 import { principles } from '../data/principles';
 import { site } from '../data/site';
 ---
@@ -34,25 +34,5 @@ import { site } from '../data/site';
 
   <Projects />
 
-  <section id="contact" class="container-page py-14" aria-labelledby="contact-title">
-    <SectionHeading id="contact-title" title="Contact" />
-    <p class="mt-8 font-display text-3xl leading-tight sm:text-4xl">
-      Hiring for a 2027 internship?
-    </p>
-    <p class="mt-4 max-w-[68ch] text-lg leading-8 text-muted">
-      I'm looking for a software engineering internship where I can work across the stack
-      and ship to real users. Email is the fastest way to reach me.
-    </p>
-    <div class="mt-8 flex flex-wrap gap-3">
-      <ButtonLink href={`mailto:${site.email}`} ariaLabel={`Email me at ${site.email}`}>
-        Email Mukesh
-      </ButtonLink>
-      <ButtonLink href={site.resume} variant="secondary">
-        Download résumé
-      </ButtonLink>
-      <ButtonLink href={site.github} variant="secondary" external>
-        GitHub
-      </ButtonLink>
-    </div>
-  </section>
+  <Contact />
 </BaseLayout>

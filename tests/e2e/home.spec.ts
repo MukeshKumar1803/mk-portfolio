@@ -16,7 +16,10 @@ test('home presents the featured Song case study', async ({ page }) => {
     page.getByRole('link', { name: /read the song case study/i }),
   ).toHaveAttribute('href', '/projects/song/');
   await expect(page.getByText('320 kbps').first()).toBeVisible();
+  // Restyle contact: the old "Email me" CTA is replaced by the Contact
+  // section's details/socials (see contact.spec.ts); the real address
+  // remains a mailto link on the home page.
   await expect(
-    page.getByRole('link', { name: /email me/i }),
+    page.getByRole('link', { name: 'mukeshkumar924725@gmail.com' }),
   ).toHaveAttribute('href', 'mailto:mukeshkumar924725@gmail.com');
 });
