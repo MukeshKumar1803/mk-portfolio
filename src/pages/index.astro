@@ -6,8 +6,8 @@ import MetricGrid from '../components/MetricGrid.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import SectionHeading from '../components/SectionHeading.astro';
 import Hero from '../components/sections/Hero.astro';
+import About from '../components/sections/About.astro';
 import { getFeatured, getPublishedProjects, sortProjects } from '../lib/project-utils';
-import { certifications } from '../data/certifications';
 import { principles } from '../data/principles';
 import { site } from '../data/site';
 
@@ -61,65 +61,7 @@ const more = ordered.filter((project) => project.id !== featured?.id).slice(0, 2
     </ul>
   </section>
 
-  <section id="about" class="container-page py-14" aria-labelledby="about-title">
-    <SectionHeading id="about-title" title="About" />
-    <div class="mt-10 grid gap-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
-      <div class="prose">
-        <p>
-          I'm a Computer Science undergraduate at St. Martin's Engineering College in
-          Hyderabad, expected to graduate in 2027. I learn by building complete products:
-          Song started as a question about whether a browser music player could feel
-          native, and became a full-stack exercise in auth, background audio, offline
-          caching, and database security.
-        </p>
-        <p>
-          I care about interfaces that stay fast under real network conditions, APIs that
-          fail predictably, and deployments that are boring to operate. I use AI-assisted
-          development to move quickly, but I own the architecture, the debugging, and the
-          tradeoffs.
-        </p>
-      </div>
-      <div>
-        <dl>
-          <div class="border-t border-line py-4">
-            <dt class="label">Education</dt>
-            <dd class="mt-1 font-medium">B.Tech, Computer Science and Engineering</dd>
-            <dd class="text-muted">St. Martin's Engineering College</dd>
-            <dd class="text-muted">Expected 2027</dd>
-            <dd class="text-muted">CGPA 8.34</dd>
-          </div>
-          <div class="border-t border-line py-4">
-            <dt class="label">Frontend</dt>
-            <dd class="mt-1 text-muted">React, Tailwind CSS, Zustand, Vite</dd>
-          </div>
-          <div class="border-t border-line py-4">
-            <dt class="label">Backend</dt>
-            <dd class="mt-1 text-muted">Node.js, Express, REST, JWT</dd>
-          </div>
-          <div class="border-t border-line py-4">
-            <dt class="label">Data</dt>
-            <dd class="mt-1 text-muted">PostgreSQL, Supabase, RLS, MySQL</dd>
-          </div>
-          <div class="border-y border-line py-4">
-            <dt class="label">Platform</dt>
-            <dd class="mt-1 text-muted">Cloudflare Pages, Render, Git</dd>
-          </div>
-        </dl>
-      </div>
-    </div>
-
-    <div class="mt-12">
-      <h3 class="label">Certifications</h3>
-      <ul class="mt-2 border-b border-line">
-        {certifications.map((certification) => (
-          <li class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-t border-line py-4">
-            <span class="font-medium">{certification.name}</span>
-            <span class="text-muted">{certification.date}</span>
-          </li>
-        ))}
-      </ul>
-    </div>
-  </section>
+  <About />
 
   <section id="contact" class="container-page py-14" aria-labelledby="contact-title">
     <SectionHeading id="contact-title" title="Contact" />

@@ -367,9 +367,14 @@
     overflow-wrap: anywhere;
   }
 
-  /* Primary rose action: rose-500, rose-600 on hover. */
+  /*
+   * Primary rose action: rose-600, rose-700 on hover. White on rose-500
+   * is only 3.67:1 (fails AA at button text size); rose-600 is 4.70:1.
+   * Fixed here before first rendering use (About, Task 6) per the Task 2
+   * ledger ruling.
+   */
   .btn-rose {
-    @apply inline-flex min-h-11 items-center justify-center rounded-lg bg-rose-500 px-5 py-2.5 font-medium text-white transition-colors duration-300 hover:bg-rose-600 dark:bg-rose-400 dark:text-gray-950 dark:hover:bg-rose-500;
+    @apply inline-flex min-h-11 items-center justify-center rounded-lg bg-rose-600 px-5 py-2.5 font-medium text-white transition-colors duration-300 hover:bg-rose-700 dark:bg-rose-400 dark:text-gray-950 dark:hover:bg-rose-500;
     text-decoration: none;
   }
 

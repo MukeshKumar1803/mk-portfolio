@@ -97,8 +97,9 @@ test('rose component classes and container apply foundation tokens', async ({ pa
   expect(styles.pill.background).toBe('rgb(255, 228, 230)');
   expect(styles.pill.color).toBe('rgb(225, 29, 72)');
 
-  // .btn-rose: rose-500 bg, white text
-  expect(styles.btnRose.background).toBe('rgb(244, 63, 94)');
+  // .btn-rose: rose-600 bg, white text (rose-500/white is 3.67:1, fails AA
+  // at button size; rose-600/white is 4.70:1 — fixed in Task 6)
+  expect(styles.btnRose.background).toBe('rgb(225, 29, 72)');
   expect(styles.btnRose.color).toBe('rgb(255, 255, 255)');
 
   // .btn-rose-outline / .btn-rose-soft
