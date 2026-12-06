@@ -1,6 +1,7 @@
 ---
 import { nav, site } from '../data/site';
 import ButtonLink from './ButtonLink.astro';
+import ThemeToggle from './ThemeToggle.astro';
 
 const normalize = (path: string) => (path.length > 1 ? path.replace(/\/$/, '') : path);
 const current = normalize(Astro.url.pathname);
@@ -26,6 +27,7 @@ const isActive = (href: string) => {
       </ul>
     </div>
     <p class="label rail-availability">{site.availability}</p>
+    <ThemeToggle class="mt-4" />
     <ButtonLink href={site.resume} variant="secondary">Résumé</ButtonLink>
   </nav>
 
@@ -43,6 +45,7 @@ const isActive = (href: string) => {
           ))}
         </ul>
         <ButtonLink href={site.resume} variant="secondary">Résumé</ButtonLink>
+        <ThemeToggle />
       </nav>
     </div>
   </div>
