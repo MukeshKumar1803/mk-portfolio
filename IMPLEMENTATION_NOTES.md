@@ -71,3 +71,33 @@ npm run test:e2e
 
 A package is not done while any of these fail, except the deliberately-red E2E tests
 described by the plan's TDD sequence (the plan says which task turns them green).
+
+## 7. Visual direction (supersedes plan styling)
+
+`docs/design/DIRECTION.md` is the authoritative visual spec. It was written after
+applying Anthropic's `frontend-design` skill (copied to `.opencode/skills/` and
+`docs/skills/`, Apache-2.0) and it deliberately replaces the plan's palette,
+typography, and card patterns, which contained named AI-slop tells.
+
+Where they conflict:
+
+- Palette: cool fog `#EDEFF2` + ultramarine `#1D33C4`, not cream + terracotta.
+- Type: Instrument Serif + Instrument Sans, not Syne + Outfit.
+- Layout: a 160px desktop navigation rail, project rows and ruled tables, not a
+  centered hero with a rounded card kit.
+- Bans: tracked all-caps eyebrows, pill/chip kits, middle-dot meta strings, shadows,
+  gradients, glassmorphism, arrow glyphs on every link, numbered 01/02/03 markers,
+  per-section fade-ups.
+
+The plan's interfaces (component props, schema functions, routes, tests) still hold.
+Restyle around them; do not silently reintroduce the old tokens.
+
+Brand assets must be regenerated from `tools/generate-brand-assets.mjs` with the
+direction's palette. The Song cover is a paper-ground plate with an ultramarine arc,
+not the earlier dark card.
+
+## 8. Résumé asset
+
+The real PDF is stored at `public/resume/Mukesh-Kumar-Resume.pdf` and is linked from
+the rail, footer, and `site.resume`. Keep that path stable so the deployment runbook
+and any printed links stay valid.
