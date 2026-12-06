@@ -1,0 +1,14 @@
+---
+/**
+ * Rounded-full tech pill. The visual tokens live in the shared `.pill`
+ * class in `global.css` (rose-100 ground, rose-700 text — AA at text-sm);
+ * this component is the single rendering path for project tech labels.
+ */
+interface Props {
+  class?: string;
+}
+
+const { class: className = '' } = Astro.props;
+---
+
+<span class:list={['pill', 'rounded-full', className]}><slot /></span>

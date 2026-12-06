@@ -2,14 +2,23 @@
 import { getCollection, render } from 'astro:content';
 import type { CollectionEntry } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import ButtonLink from '../../components/ButtonLink.astro';
 import Callout from '../../components/Callout.astro';
 import DemoPlayer from '../../components/DemoPlayer.astro';
 import Gallery from '../../components/Gallery.astro';
 import MetricGrid from '../../components/MetricGrid.astro';
+import Pill from '../../components/Pill.astro';
 import { projectSchema } from '../../lib/schema';
 import { site } from '../../data/site';
 
+/**
+ * Case-study page, restyled with the reference tokens (gray surfaces,
+ * rose actions/pills, rounded shadowed tiles) while keeping the SEO and
+ * honesty contracts: `projectSchema` JSON-LD, breadcrumb back to
+ * `/projects/`, the original header action labels, and a link-only demo
+ * — nothing is embedded, so `iframe`/`video` counts stay zero. The
+ * Instrument Serif/Sans pairing is retained for case-study body/titles
+ * per DIRECTION.md; only colors, surfaces, and actions changed.
+ */
 export async function getStaticPaths() {
   const projects = await getCollection('projects', ({ data }) => !data.draft);
   return projects.map((project) => ({
@@ -42,6 +51,31 @@ const jsonLd = [
     keywords: data.stack,
   }),
 ];
+
+// Link-only demo wiring: whatever the schema mode, the demo action is an
+// ordinary external link. A `video` mode links its file instead of
+// embedding it; an `iframe` mode links its src instead of framing it.
+const demo = data.demo;
+let demoHref: string | undefined;
+let demoLinkLabel = 'Open live demo';
+let demoPoster: string | undefined;
+let demoPosterAlt: string | undefined;
+if (demo?.mode === 'link-only') {
+  demoHref = data.links.live;
+  demoPoster = data.cover?.src;
+  demoPosterAlt = data.coverAlt ?? `${data.title} cover`;
+} else if (demo?.mode === 'video') {
+  demoHref = demo.video;
+  demoLinkLabel = 'Open tour video';
+  demoPoster = demo.poster;
+  demoPosterAlt = `${data.title} tour poster`;
+} else if (demo?.mode === 'iframe') {
+  demoHref = demo.src;
+  demoPoster = data.cover?.src;
+  demoPosterAlt = data.coverAlt ?? `${data.title} cover`;
+}
+const showDemo =
+  demo?.mode === 'link-only' || demo?.mode === 'video' || demo?.mode === 'iframe';
 ---
 
 <BaseLayout
@@ -51,61 +85,98 @@ const jsonLd = [
   type="article"
   jsonLd={jsonLd}
 >
-  <article class="container-page py-12">
-    <nav aria-label="Breadcrumb" class="text-sm text-muted">
+  <article class="container-page scroll-mt-20 py-12">
+    <nav aria-label="Breadcrumb" class="text-sm text-gray-600 dark:text-gray-400">
       <ol class="flex flex-wrap items-center gap-2">
         <li><a href="/">Home</a></li>
         <li aria-hidden="true">/</li>
         <li><a href="/projects/">All projects</a></li>
         <li aria-hidden="true">/</li>
-        <li aria-current="page" class="text-ink">{data.title}</li>
+        <li aria-current="page" class="font-medium text-gray-900 dark:text-white">{data.title}</li>
       </ol>
     </nav>
 
     <header class="mt-10 max-w-4xl">
-      <h1 class="font-display text-[clamp(2.75rem,6vw,4.5rem)] leading-[1.02] tracking-[-0.01em]">
+      <h1
+        class="font-display text-4xl leading-tight text-gray-900 dark:text-white md:text-5xl"
+      >
         {data.title}
       </h1>
-      <p class="mt-4 max-w-3xl text-xl leading-8 text-muted">{data.tagline}</p>
+      <p class="mt-4 max-w-3xl text-xl leading-8 text-gray-600 dark:text-gray-400">{data.tagline}</p>
 
-      <p class="mt-8 max-w-3xl text-muted">{data.stack.join(', ')}</p>
+      <ul data-case-stack class="mt-8 flex max-w-3xl flex-wrap gap-2">
+        {
+          data.stack.map((tech) => (
+            <li class="min-w-0">
+              <Pill>{tech}</Pill>
+            </li>
+          ))
+        }
+      </ul>
 
       <div class="mt-8 flex flex-wrap gap-3">
-        {data.links.live && (
-          <ButtonLink href={data.links.live} external>Open live app</ButtonLink>
-        )}
-        {data.links.source && (
-          <ButtonLink href={data.links.source} variant="secondary" external>
-            Frontend source
-          </ButtonLink>
-        )}
-        {data.links.secondarySource && (
-          <ButtonLink href={data.links.secondarySource} variant="secondary" external>
-            {data.links.secondaryLabel ?? 'Source'}
-          </ButtonLink>
-        )}
+        {
+          data.links.live && (
+            <a
+              href={data.links.live}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-rose"
+            >
+              Open live app
+            </a>
+          )
+        }
+        {
+          data.links.source && (
+            <a
+              href={data.links.source}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-rose-outline"
+            >
+              Frontend source
+            </a>
+          )
+        }
+        {
+          data.links.secondarySource && (
+            <a
+              href={data.links.secondarySource}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-rose-outline"
+            >
+              {data.links.secondaryLabel ?? 'Source'}
+            </a>
+          )
+        }
       </div>
 
-      <p class="mt-6 text-sm text-muted">
-        <span class="font-semibold text-ink">Role:</span> {data.role}
+      <p class="mt-6 text-sm text-gray-600 dark:text-gray-400">
+        <span class="font-semibold text-gray-900 dark:text-white">Role:</span> {data.role}
       </p>
     </header>
 
-    {data.demo?.mode === 'video' && (
-      <div class="mt-10">
-        <DemoPlayer
-          video={data.demo.video}
-          webm={data.demo.webm}
-          poster={data.demo.poster}
-          captions={data.demo.captions}
-          note={data.demo.note}
-        />
-      </div>
-    )}
+    {
+      showDemo && (
+        <div class="mt-10">
+          <DemoPlayer
+            href={demoHref}
+            linkLabel={demoLinkLabel}
+            poster={demoPoster}
+            posterAlt={demoPosterAlt}
+            note={demo?.note}
+          />
+        </div>
+      )
+    }
 
-    {data.demo?.note && data.demo.mode !== 'video' && (
-      <Callout title="Good to know">{data.demo.note}</Callout>
-    )}
+    {
+      demo?.mode === 'screenshots' && demo.note && (
+        <Callout title="Good to know">{demo.note}</Callout>
+      )
+    }
 
     <MetricGrid metrics={data.metrics} class="mt-10" />
 
@@ -114,20 +185,23 @@ const jsonLd = [
         <Content />
       </div>
 
-      <aside aria-labelledby="at-a-glance-title">
-        <h2 id="at-a-glance-title" class="font-display text-2xl leading-tight">At a glance</h2>
-        <dl class="mt-4 border-b border-line text-sm">
-          <div class="border-t border-line py-3">
-            <dt class="label">Role</dt>
-            <dd class="mt-1 text-muted">{data.role}</dd>
+      <aside
+        aria-labelledby="at-a-glance-title"
+        class="min-w-0 rounded-lg bg-gray-50 p-5 shadow-md dark:bg-gray-800"
+      >
+        <h2 id="at-a-glance-title" class="text-xl font-semibold text-gray-900 dark:text-white">At a glance</h2>
+        <dl class="mt-4 space-y-4 text-sm">
+          <div>
+            <dt class="font-medium text-gray-600 dark:text-gray-400">Role</dt>
+            <dd class="mt-1 text-gray-900 dark:text-gray-100">{data.role}</dd>
           </div>
-          <div class="border-t border-line py-3">
-            <dt class="label">Timeframe</dt>
-            <dd class="mt-1 text-muted">{data.timeframe}</dd>
+          <div>
+            <dt class="font-medium text-gray-600 dark:text-gray-400">Timeframe</dt>
+            <dd class="mt-1 text-gray-900 dark:text-gray-100">{data.timeframe}</dd>
           </div>
-          <div class="border-t border-line py-3">
-            <dt class="label">Status</dt>
-            <dd class="mt-1 text-muted">{statusLabel}</dd>
+          <div>
+            <dt class="font-medium text-gray-600 dark:text-gray-400">Status</dt>
+            <dd class="mt-1 text-gray-900 dark:text-gray-100">{statusLabel}</dd>
           </div>
         </dl>
       </aside>
@@ -135,8 +209,11 @@ const jsonLd = [
 
     {data.gallery.length > 0 && <Gallery images={data.gallery} />}
 
-    <nav class="mt-16 border-t border-line pt-8" aria-label="Project navigation">
-      <a href="/projects/">Back to projects</a>
+    <nav
+      class="mt-16 border-t border-gray-200 pt-8 dark:border-gray-700"
+      aria-label="Project navigation"
+    >
+      <a href="/projects/" class="btn-rose-soft">Back to projects</a>
     </nav>
   </article>
 </BaseLayout>

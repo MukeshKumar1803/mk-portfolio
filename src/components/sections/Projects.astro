@@ -1,0 +1,51 @@
+---
+import { getCollection } from 'astro:content';
+import ProjectCard from '../ProjectCard.astro';
+import { getPublishedProjects, sortProjects } from '../../lib/project-utils';
+
+/**
+ * Projects (`id="projects"`): two-tone "My Projects" heading, an intro
+ * naming the two real projects, then the reference card grid
+ * (`grid gap-8 md:grid-cols-2 xl:grid-cols-3`). With two current projects
+ * the grid reads as two columns at every breakpoint. Cards come from the
+ * content model, so `data-project-card` / `data-tags` contracts match the
+ * `/projects/` index exactly.
+ */
+const allProjects = await getCollection('projects', ({ data }) => !data.draft);
+const projects = sortProjects(getPublishedProjects(allProjects));
+---
+
+<section
+  id="projects"
+  class="scroll-mt-20 bg-white px-6 py-20 dark:bg-gray-900 md:px-16"
+  aria-labelledby="projects-title"
+>
+  <div class="mx-auto max-w-6xl">
+    <h2
+      id="projects-title"
+      class="text-center text-3xl font-bold text-gray-900 dark:text-white md:text-4xl"
+    >
+      My <span class="text-rose-500 dark:text-rose-400">Projects</span>
+    </h2>
+
+    <p
+      class="mx-auto mt-4 max-w-3xl text-center text-gray-600 dark:text-gray-400"
+    >
+      Two complete products built end to end — Song, a full-stack music PWA,
+      and Codebase Assistant, a local RAG pipeline. Open a case study for the
+      architecture, tradeoffs, and failure modes behind each.
+    </p>
+
+    <div data-projects-grid class="mt-12 grid gap-8 md:grid-cols-2 xl:grid-cols-3">
+      {
+        projects.map((project, index) => (
+          <ProjectCard project={project} featured={index === 0} />
+        ))
+      }
+    </div>
+
+    <p class="mt-10 text-center">
+      <a href="/projects/" class="btn-rose-soft">View all projects</a>
+    </p>
+  </div>
+</section>

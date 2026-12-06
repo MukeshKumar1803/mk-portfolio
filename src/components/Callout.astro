@@ -1,4 +1,9 @@
 ---
+/**
+ * Restyled callout card: `rounded-lg shadow-md` on `bg-gray-50`
+ * (dark `gray-800`); the `warning` variant uses the soft rose fill
+ * (`rose-100`, dark `rose-950`). No second hue, no gradients.
+ */
 interface Props {
   type?: 'note' | 'warning' | 'tradeoff';
   title: string;
@@ -6,13 +11,18 @@ interface Props {
 
 const { type = 'note', title } = Astro.props;
 const styles = {
-  note: 'border-line bg-surface',
-  warning: 'border-accent bg-accent-soft',
-  tradeoff: 'border-line bg-surface',
+  note: 'border-gray-200 bg-gray-50 text-gray-900 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100',
+  warning:
+    'border-rose-200 bg-rose-100 text-gray-900 dark:border-rose-900 dark:bg-rose-950 dark:text-gray-100',
+  tradeoff:
+    'border-gray-200 bg-gray-50 text-gray-900 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100',
 };
 ---
 
-<aside class:list={['my-6 border p-5', styles[type]]}>
+<aside
+  data-callout={type}
+  class:list={['my-6 min-w-0 rounded-lg border p-5 shadow-md', styles[type]]}
+>
   <p class="font-semibold">{title}</p>
-  <div class="mt-2 text-sm leading-6 text-muted"><slot /></div>
+  <div class="mt-2 text-sm leading-6 text-gray-600 dark:text-gray-400"><slot /></div>
 </aside>

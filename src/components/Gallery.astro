@@ -1,6 +1,12 @@
 ---
 import { getImage, Picture } from 'astro:assets';
 
+/**
+ * Real gallery media only, as restyled cards (`rounded-lg bg-gray-50`,
+ * dark `gray-800`, `shadow-md`) with `rounded-md` images and the existing
+ * lightbox dialog/behaviour. Both current projects have empty galleries,
+ * so nothing renders until real screenshots exist in the data.
+ */
 interface GalleryImage {
   image: ImageMetadata;
   alt: string;
@@ -23,11 +29,11 @@ const items = await Promise.all(
 );
 ---
 
-<section class="mt-16" aria-labelledby="gallery-title">
-  <h2 id="gallery-title" class="font-display text-3xl leading-tight">Screens</h2>
+<section class="mt-16 min-w-0" aria-labelledby="gallery-title">
+  <h2 id="gallery-title" class="font-display text-3xl leading-tight text-gray-900 dark:text-white">Screens</h2>
   <div class="mt-6 grid gap-4 sm:grid-cols-2" data-gallery>
     {items.map((item) => (
-      <figure class="border border-line bg-surface">
+      <figure class="min-w-0 rounded-lg bg-gray-50 p-4 shadow-md dark:bg-gray-800">
         <a
           href={item.full}
           data-lightbox
@@ -40,13 +46,13 @@ const items = await Promise.all(
             widths={[480, 800, 1200]}
             sizes="(min-width: 640px) 50vw, 100vw"
             alt={item.alt}
-            class="aspect-[16/10] w-full object-cover"
+            class="aspect-[16/10] w-full rounded-md object-cover"
             loading="lazy"
             decoding="async"
           />
         </a>
         {item.caption && (
-          <figcaption class="p-4 text-sm text-muted">{item.caption}</figcaption>
+          <figcaption class="pt-3 text-sm text-gray-600 dark:text-gray-400">{item.caption}</figcaption>
         )}
       </figure>
     ))}
@@ -54,19 +60,19 @@ const items = await Promise.all(
 
   <dialog
     data-lightbox-dialog
-    class="m-auto max-h-[90dvh] w-[min(92vw,1100px)] border border-line bg-surface p-3 backdrop:bg-black/80"
+    class="m-auto max-h-[90dvh] w-[min(92vw,1100px)] rounded-lg border border-gray-200 bg-white p-3 shadow-md backdrop:bg-black/80 dark:border-gray-700 dark:bg-gray-800"
   >
     <div class="flex justify-end">
       <button
         type="button"
         data-close
-        class="btn btn--secondary"
+        class="btn-rose-soft"
       >
         Close
       </button>
     </div>
-    <img data-lightbox-image alt="" class="mt-2 max-h-[76dvh] w-full object-contain" />
-    <p data-lightbox-caption class="p-3 text-sm text-muted"></p>
+    <img data-lightbox-image alt="" class="mt-2 max-h-[76dvh] w-full rounded-md object-contain" />
+    <p data-lightbox-caption class="p-3 text-sm text-gray-600 dark:text-gray-400"></p>
   </dialog>
 </section>
 

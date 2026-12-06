@@ -1,61 +1,63 @@
 ---
+/**
+ * Link-only demo card. Nothing is embedded: an optional poster plate
+ * (our generated cover) renders as a plain image, the note explains the
+ * demo honestly, and the only action is an ordinary external link.
+ * Without an `href` (e.g. Codebase Assistant, which has no public demo)
+ * the card renders no link at all rather than inventing one.
+ */
 interface Props {
-  video?: string;
-  webm?: string;
+  href?: string;
+  linkLabel?: string;
   poster?: string;
-  captions?: string;
+  posterAlt?: string;
   note?: string;
 }
 
-const { video, webm, poster, captions, note } = Astro.props;
+const { href, linkLabel = 'Open live demo', poster, posterAlt = '', note } = Astro.props;
 ---
 
-<figure class="border border-line bg-surface">
-  <div class="aspect-video bg-ink">
-    {video ? (
-      <video
-        class="h-full w-full"
-        controls
-        preload="none"
-        poster={poster}
-        width="1280"
-        height="720"
-        playsinline
-        aria-label="Song product tour"
-      >
-        {webm && <source src={webm} type="video/webm" />}
-        <source src={video} type="video/mp4" />
-        {captions && (
-          <track
-            kind="captions"
-            src={captions}
-            srclang="en"
-            label="English"
-            default
-          />
-        )}
-        Your browser does not support the video element.
-        <a href={video}>Download the tour</a>.
-      </video>
-    ) : (
-      <img
-        src={poster ?? '/og/song.png'}
-        alt="Song product tour poster"
-        class="h-full w-full object-cover"
-        width="1280"
-        height="720"
-      />
-    )}
-  </div>
+<figure
+  data-demo-player
+  class="min-w-0 rounded-lg bg-gray-50 p-4 shadow-md dark:bg-gray-800"
+>
+  {
+    poster && (
+      <div class="aspect-video overflow-hidden rounded-md bg-gray-200 dark:bg-gray-950">
+        <img
+          src={poster}
+          alt={posterAlt}
+          class="h-full w-full object-cover"
+          width="1280"
+          height="720"
+          loading="lazy"
+          decoding="async"
+        />
+      </div>
+    )
+  }
 
-  <figcaption class="space-y-4 p-5">
-    <p class="text-sm text-muted">
-      A 50-second tour. No audio; captions explain each step.
+  <figcaption class="space-y-4 pt-4">
+    <p class="text-sm leading-6 text-gray-600 dark:text-gray-400">
+      {
+        note ??
+        'This demo is link-only — open the live app instead of an embedded player.'
+      }
     </p>
-    {note && (
-      <p class="border border-line bg-paper p-3 text-sm text-muted">
-        <strong class="text-ink">Heads-up:</strong> {note}
-      </p>
-    )}
+    {
+      href && (
+        <p>
+          <a
+            href={href}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn-rose"
+            aria-label={`${linkLabel} (opens in a new tab)`}
+          >
+            {linkLabel}
+          </a>
+        </p>
+      )
+    }
   </figcaption>
 </figure>

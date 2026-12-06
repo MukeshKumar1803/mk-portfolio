@@ -1,4 +1,11 @@
 ---
+/**
+ * Honest content-model metrics as restyled stat tiles: borderless
+ * `rounded-lg bg-gray-50` (dark `gray-800`) `shadow-md` cards in a
+ * 2-up / 4-up grid, replacing the old ruled (`border-y`/`border-l`)
+ * table. DOM order is label (`dt`) then value (`dd`); `flex-col-reverse`
+ * keeps the value visually on top.
+ */
 interface Props {
   metrics: { value: string; label: string }[];
   class?: string;
@@ -7,13 +14,22 @@ interface Props {
 const { metrics, class: className = '' } = Astro.props;
 ---
 
-{metrics.length > 0 && (
-  <dl class:list={['grid grid-cols-2 border-y border-line sm:grid-cols-4', className]}>
-    {metrics.map((metric) => (
-      <div class="flex flex-col-reverse px-4 py-5 first:pl-0 sm:border-l sm:border-line sm:first:border-l-0">
-        <dt class="label mt-1">{metric.label}</dt>
-        <dd class="font-display text-3xl leading-none">{metric.value}</dd>
-      </div>
-    ))}
-  </dl>
-)}
+{
+  metrics.length > 0 && (
+    <dl data-metric-grid class:list={['grid grid-cols-2 gap-4 sm:grid-cols-4', className]}>
+      {metrics.map((metric) => (
+        <div
+          data-metric-tile
+          class="flex min-w-0 flex-col-reverse rounded-lg bg-gray-50 p-4 shadow-md dark:bg-gray-800"
+        >
+          <dt class="mt-1 text-sm text-gray-600 [overflow-wrap:anywhere] dark:text-gray-400">
+            {metric.label}
+          </dt>
+          <dd class="text-2xl font-semibold text-gray-900 [overflow-wrap:anywhere] dark:text-white">
+            {metric.value}
+          </dd>
+        </div>
+      ))}
+    </dl>
+  )
+}

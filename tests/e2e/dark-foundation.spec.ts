@@ -103,12 +103,16 @@ test('rose component classes and container apply foundation tokens', async ({ pa
   expect(styles.btnRose.background).toBe('rgb(225, 29, 72)');
   expect(styles.btnRose.color).toBe('rgb(255, 255, 255)');
 
-  // .btn-rose-outline / .btn-rose-soft
+  // .btn-rose-outline / .btn-rose-soft. Soft is rose-700 on rose-100
+  // (5.24:1, AA); rose-600 text was 3.91:1 — fixed in Task 9 before its
+  // first rendering use on the project cards. Outline text is likewise
+  // rose-700: rose-600 is 4.49:1 on the gray-50 card ground (passes on
+  // white, fails AA on the cards) — caught by axe in Task 9.
   expect(styles.btnOutline.background).toBe('rgba(0, 0, 0, 0)');
-  expect(styles.btnOutline.color).toBe('rgb(225, 29, 72)');
+  expect(styles.btnOutline.color).toBe('rgb(190, 18, 60)');
   expect(styles.btnOutline.borderColor).toBe('rgb(244, 63, 94)');
   expect(styles.btnSoft.background).toBe('rgb(255, 228, 230)');
-  expect(styles.btnSoft.color).toBe('rgb(225, 29, 72)');
+  expect(styles.btnSoft.color).toBe('rgb(190, 18, 60)');
 
   // .container-page: max-w-7xl (80rem = 1280px), md:px-10 at desktop width
   expect(styles.container.maxWidth).toBe('1280px');

@@ -1,55 +1,18 @@
 ---
-import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ButtonLink from '../components/ButtonLink.astro';
-import MetricGrid from '../components/MetricGrid.astro';
-import ProjectCard from '../components/ProjectCard.astro';
 import SectionHeading from '../components/SectionHeading.astro';
 import Hero from '../components/sections/Hero.astro';
 import About from '../components/sections/About.astro';
 import Skills from '../components/sections/Skills.astro';
 import Experience from '../components/sections/Experience.astro';
-import { getFeatured, getPublishedProjects, sortProjects } from '../lib/project-utils';
+import Projects from '../components/sections/Projects.astro';
 import { principles } from '../data/principles';
 import { site } from '../data/site';
-
-const allProjects = await getCollection('projects', ({ data }) => !data.draft);
-const published = getPublishedProjects(allProjects);
-const ordered = sortProjects(published);
-// getFeatured is undefined when nothing is flagged featured; promote the
-// first sorted project instead of dropping the section, and keep it out
-// of `more` so it never appears twice.
-const featured = getFeatured(published) ?? ordered[0];
-const more = ordered.filter((project) => project.id !== featured?.id).slice(0, 2);
 ---
 
 <BaseLayout title={site.defaultTitle} description={site.defaultDescription}>
   <Hero />
-
-  <section class="container-page py-14" aria-labelledby="work-title">
-    <SectionHeading
-      id="work-title"
-      title="Selected work"
-      description="One product examined end to end, with the problem, the architecture, and the failure modes that shaped it."
-    />
-    {featured ? (
-      <div class="mt-10">
-        <ProjectCard project={featured} featured />
-        <MetricGrid metrics={featured.data.metrics} class="border-t-0" />
-        <div class="border-b border-line"></div>
-      </div>
-    ) : (
-      <p class="mt-8 text-muted">More case studies are in progress.</p>
-    )}
-    {more.length > 0 && (
-      <div class="border-b border-line">
-        {more.map((project) => <ProjectCard project={project} />)}
-      </div>
-    )}
-    <p class="mt-6">
-      <a href="/projects/">View all projects</a>
-    </p>
-  </section>
 
   <section class="container-page py-14" aria-labelledby="working-notes-title">
     <SectionHeading id="working-notes-title" title="Working notes" />
@@ -68,6 +31,8 @@ const more = ordered.filter((project) => project.id !== featured?.id).slice(0, 2
   <Skills />
 
   <Experience />
+
+  <Projects />
 
   <section id="contact" class="container-page py-14" aria-labelledby="contact-title">
     <SectionHeading id="contact-title" title="Contact" />

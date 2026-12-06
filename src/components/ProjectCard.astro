@@ -1,7 +1,24 @@
 ---
 import { Picture } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
+import Pill from './Pill.astro';
 
+/**
+ * Reference-style project card: `rounded-lg shadow-md` on `bg-gray-50`
+ * (dark `gray-800`), `p-4`, our generated `cover.webp` plate at `h-40`
+ * (never a fake screenshot), `font-semibold` title, tagline, the honest
+ * metrics from the content model, every stack item as a rounded-full
+ * `Pill`, and per-project actions. `Live demo` (solid rose) and `Source`
+ * (outline rose) render only when the data carries real links; `Read case
+ * study` (soft rose, AA rose-700 on rose-100) always links the case study.
+ *
+ * Contracts kept for the filter script and existing tests:
+ * `data-project-card`, `data-tags`, an `aria-label` naming the case study,
+ * and `min-w-0` so long tech names wrap instead of overflowing. The
+ * article itself stays a plain block (no `flex` display) so the filter's
+ * `hidden` toggling keeps working; the inner column handles `mt-auto`
+ * action alignment within a full-height card.
+ */
 interface Props {
   project: CollectionEntry<'projects'>;
   featured?: boolean;
@@ -9,42 +26,95 @@ interface Props {
 
 const { project, featured = false } = Astro.props;
 const href = `/projects/${project.id}/`;
-const { title, tagline, stack, timeframe, cover, coverAlt } = project.data;
+const { title, tagline, stack, metrics, cover, coverAlt, links } = project.data;
 ---
 
-<article class="min-w-0 border-t border-line" data-project-card data-tags={stack.join('|')}>
-  <a
-    href={href}
-    aria-label={`Read the ${title} case study`}
-    class="group grid grid-cols-[120px_minmax(0,1fr)] items-center gap-5 py-6 text-ink no-underline hover:no-underline sm:grid-cols-[120px_minmax(0,1fr)_auto] sm:gap-6"
-  >
-    <span class="block h-[120px] w-[120px] shrink-0 overflow-hidden border border-line bg-surface" aria-hidden="true">
-      {cover ? (
+<article
+  data-project-card
+  data-tags={stack.join('|')}
+  class="h-full min-w-0 rounded-lg bg-gray-50 p-4 shadow-md transition duration-300 hover:scale-105 hover:shadow-xl dark:bg-gray-800 motion-reduce:transition-none motion-reduce:hover:scale-100"
+>
+  <div class="flex h-full flex-col">
+    {
+      cover && (
         <Picture
           src={cover}
+          alt={coverAlt ?? ''}
           formats={['avif', 'webp']}
-          widths={[240, 360]}
-          sizes="120px"
-          alt=""
-          class="h-full w-full object-cover"
+          widths={[400, 800]}
+          sizes="(min-width: 768px) 50vw, 100vw"
+          class="mb-4 h-40 w-full rounded-md object-cover"
           loading={featured ? 'eager' : 'lazy'}
           fetchpriority={featured ? 'high' : undefined}
           decoding="async"
         />
-      ) : (
-        <span class="flex h-full items-center justify-center p-3 font-display text-xl">{title}</span>
-      )}
-    </span>
+      )
+    }
 
-    <span class="min-w-0">
-      <h3 class="font-display text-2xl leading-tight group-hover:underline group-hover:decoration-accent group-hover:underline-offset-4">
-        {title}
-      </h3>
-      <span class="mt-1 block text-muted">{tagline}</span>
-      <span class="mt-2 block text-sm text-muted">{stack.join(', ')}</span>
-      {coverAlt ? <span class="sr-only">{coverAlt}</span> : null}
-    </span>
+    <h3 class="text-xl font-semibold text-gray-900 dark:text-white">{title}</h3>
+    <p class="mt-2 leading-relaxed text-gray-600 dark:text-gray-400">{tagline}</p>
 
-    <span class="col-span-2 text-sm text-muted sm:col-span-1 sm:whitespace-nowrap">{timeframe}</span>
-  </a>
+    {
+      metrics.length > 0 && (
+        <dl class="mt-4 grid grid-cols-2 gap-3">
+          {metrics.map((metric) => (
+            <div data-project-metric class="flex min-w-0 flex-col-reverse">
+              <dt class="mt-1 text-sm text-gray-600 [overflow-wrap:anywhere] dark:text-gray-400">
+                {metric.label}
+              </dt>
+              <dd class="font-semibold text-rose-700 [overflow-wrap:anywhere] dark:text-rose-400">
+                {metric.value}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      )
+    }
+
+    <ul class="mt-4 flex flex-wrap gap-2">
+      {
+        stack.map((tech) => (
+          <li class="min-w-0">
+            <Pill>{tech}</Pill>
+          </li>
+        ))
+      }
+    </ul>
+
+    <div class="mt-auto flex flex-wrap gap-3 pt-6">
+      {
+        links.live && (
+          <a
+            href={links.live}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn-rose"
+            aria-label={`Live demo of ${title} (opens in a new tab)`}
+          >
+            Live demo
+          </a>
+        )
+      }
+      {
+        links.source && (
+          <a
+            href={links.source}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn-rose-outline"
+            aria-label={`Source code for ${title} (opens in a new tab)`}
+          >
+            Source
+          </a>
+        )
+      }
+      <a
+        href={href}
+        class="btn-rose-soft"
+        aria-label={`Read the ${title} case study`}
+      >
+        Read case study
+      </a>
+    </div>
+  </div>
 </article>
