@@ -86,13 +86,26 @@ no EmailJS.
 
 ### Type
 
-- **Home:** system sans stack (`font-sans` system fonts) — reference
-  faithfulness. No webfont is loaded for the home page chrome.
-- **Case studies:** the existing Instrument Serif / Instrument Sans
-  pairing may be retained for `/projects/<slug>/` case-study body and
-  titles. This is a reversible choice noted for fidelity, not a fidelity
-  requirement; whatever is kept must stay legible and meet contrast in
-  both modes.
+- **Global / home (actual):** `--font-sans` is `"Instrument Sans",
+  "Instrument Sans Fallback", ui-sans-serif, system-ui, sans-serif`
+  (`src/styles/global.css`), applied site-wide including the home page
+  body. Instrument Sans is self-hosted (Fontsource 400/500/600 imports);
+  this corrects the former "home: system sans, no webfont" note, which
+  did not match the shipped CSS. `Instrument Sans Fallback` is a
+  metric-matched `@font-face` (400/500/600) built on
+  `local("Segoe UI")` with `size-adjust` and ascent/descent overrides for
+  Instrument Sans, added in Task 13 (`1bfcacb`) to remove the font-swap
+  CLS on `/projects/` (0.1153→0.0003); once Instrument Sans loads it is
+  used exactly as before. Do not change `--font-sans` to a system-only
+  stack without re-verifying CLS — the system-sans-only swap is what
+  produced the original CLS failure. CLS caveat: `local("Segoe UI")` is
+  not guaranteed on Linux/CI (there the fallback family has no face and
+  the stack falls through to `system-ui`), so verify CLS in CI.
+- **Case studies (actual):** Instrument Serif (`--font-display:
+  "Instrument Serif", Georgia, serif`) for case-study display titles and
+  prose `h2`s, with the global `--font-sans` stack for body text
+  (`/projects/<slug>/` titles/body, `src/styles/global.css`). Whatever is kept must stay
+  legible and meet contrast in both modes.
 - Code: system monospace, only inside `pre`/`code`.
 - Scale follows the reference's utility scale (e.g. section H2
   `text-2xl md:text-4xl`, hero display larger and extrabold) rather than a
@@ -345,9 +358,15 @@ with our data. This adoption overrides the superseded direction's
   Playwright suite, axe accessibility scans, horizontal-overflow checks at
   375/768/1280px, Lighthouse, and unit tests — never by claiming a visual
   inspection that did not happen. Gate results (including failures) are
-  recorded in `docs/verification/REVIEW_FINDINGS.md`; as of the Task 12
-  run (2026-12-06) Lighthouse fails on CLS for `/projects/` and stays an
-  open finding there until a fresh run passes.
+  recorded in `docs/verification/REVIEW_FINDINGS.md`. The Task 12
+  Lighthouse CLS failure on `/projects/` (0.1153372115581582, exit 1) is
+  superseded by Task 13 (`1bfcacb`, metric-matched `@font-face`,
+  CLS 0.1153→0.0003): fresh `npx lhci autorun` exit 0 and fresh
+  `cmd /c npm run test:lighthouse` exit 0 in the 2026-12-06 docs session,
+  fresh `/projects/` CLS `0.000300945176762058`. On Windows,
+  `npm run test:lighthouse` via `npm.ps1` can show `NativeCommandError`
+  but native exit 0. CLS caveat preserved: `local("Segoe UI")` is not
+  guaranteed on Linux/CI → verify CLS in CI.
 
 ## Asset implications
 

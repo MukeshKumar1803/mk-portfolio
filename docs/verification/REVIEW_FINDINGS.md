@@ -65,12 +65,12 @@ through `cmd /c`: PowerShell otherwise surfaces `npm.ps1`
 | `cmd /c npm test` | Passed: 2 test files, 18 tests. |
 | `cmd /c npm run test:e2e` | Passed: 82 tests (build included; axe a11y scans are in this suite). |
 | `cmd /c npm run build` | Passed: 5 pages built. |
-| `cmd /c npm run test:lighthouse` | **Failed (exit 1), twice, identical:** CLS `0.1153372115581582` on `/projects/` vs `<= 0.05` assertion. See open finding R1 below. |
+| `cmd /c npm run test:lighthouse` | Task 12 (historical): **failed (exit 1), twice, identical:** CLS `0.1153372115581582` on `/projects/` vs `<= 0.05` assertion. Superseded by Task 13 (`1bfcacb`): fresh `npx lhci autorun` exit 0 and fresh `cmd /c npm run test:lighthouse` exit 0 in the 2026-12-06 docs session, `/projects/` CLS `0.000300945176762058` (0.1153→0.0003). See R1 below. |
 | `cmd /c npm run check:links` | Passed: `Successfully scanned 31 links`. |
 
 | # | Sev | File | Finding | Owner | Status |
 | --- | --- | --- | --- | --- | --- |
-| R1 | major | Lighthouse CI (`/projects/`) | `cumulative-layout-shift` 0.1153372115581582 exceeds the configured `<= 0.05` assertion; `npm run test:lighthouse` exits 1 (reproduced identically on a second fresh run, 2026-12-06). The restyle docs task does not fix code. | next fix task | open |
+| R1 | major | Lighthouse CI (`/projects/`) | Was: `cumulative-layout-shift` 0.1153372115581582 exceeded the configured `<= 0.05` assertion; `npm run test:lighthouse` exited 1 (Task 12, reproduced identically on a second fresh run, 2026-12-06). Fixed by Task 13 (`1bfcacb`) metric-matched `@font-face` (`Instrument Sans Fallback`, `local("Segoe UI")`): `/projects/` CLS 0.1153→0.0003. Fresh evidence in the 2026-12-06 docs session after a fresh build (exit 0): `npx lhci autorun` exit 0 and `cmd /c npm run test:lighthouse` exit 0, fresh `/projects/` CLS `0.000300945176762058`. On Windows `npm run test:lighthouse` via `npm.ps1` can show `NativeCommandError` but native exit 0. Caveat: `local("Segoe UI")` is not guaranteed on Linux/CI → verify CLS in CI before treating R1 as closed there. | Task 13 fix; CI verification pending | Fixed locally (Windows); verify in CI |
 
 Restyle documentation notes (this task):
 
@@ -88,8 +88,17 @@ Restyle documentation notes (this task):
   no license — all rights reserved; layout/tokens reimplemented in our own
   code; generic inline SVG icons, NOTICE required if an icon set is ever
   vendored). Kept: no-iframe, security headers, SEO/JSON-LD.
+- Fonts (actual, reconciled with `DIRECTION.md`): global `--font-sans` is
+  Instrument Sans + metric-matched `Instrument Sans Fallback`
+  (`local("Segoe UI")`, Task 13 `1bfcacb`), with Instrument Serif
+  (`--font-display`) for case-study display headings. The former
+  DIRECTION "home: system sans, no webfont" note was incorrect and has
+  been corrected to match `src/styles/global.css`. Do not change the
+  sans stack to system-only without re-verifying CLS.
 - The model cannot visually verify screenshots or pixels. Verification is
   CSS/DOM assertions, axe, horizontal-overflow checks at 375/768/1280px,
-  Lighthouse, and unit/e2e tests — not visual inspection. Lighthouse is
-  currently **red** (R1), so do not claim it as passing evidence until a
-  fresh run is green.
+  Lighthouse, and unit/e2e tests — not visual inspection. Lighthouse:
+  Task 12 CLS failure superseded by Task 13 (`1bfcacb`, 0.1153→0.0003);
+  fresh `npx lhci autorun` exit 0 in the 2026-12-06 docs session (see R1).
+  CLS caveat preserved: `local("Segoe UI")` is not guaranteed on
+  Linux/CI → verify in CI.

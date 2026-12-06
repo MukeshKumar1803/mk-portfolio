@@ -85,12 +85,20 @@ and `undici@8` requiring `>=22.19.0`); `npm run check` passed (0 errors,
 0 warnings, 1 hint: unused `esc` in `tools/generate-brand-assets.mjs`);
 `npm test` passed (18 tests, 2 files); `npm run test:e2e` passed (82 tests,
 including the axe accessibility scans); `npm run build` passed (5 pages);
-`npm run check:links` passed (31 links). `npm run test:lighthouse`
-**failed** (exit 1) twice with the identical result: CLS
-0.1153372115581582 on `/projects/` against a `<= 0.05` assertion. That
-failure stays open in `docs/verification/REVIEW_FINDINGS.md`; the docs task
-did not fix code, and Lighthouse must not be reported as passing until a
-fresh run is green.
+`npm run check:links` passed (31 links). At that time
+`npm run test:lighthouse` **failed** (exit 1) twice with the identical
+result: CLS 0.1153372115581582 on `/projects/` against a `<= 0.05` assertion.
+That Task 12 result is superseded: Task 13 (`1bfcacb`) added a metric-matched
+`@font-face` fallback (`Instrument Sans Fallback`, `local("Segoe UI")`),
+taking `/projects/` CLS 0.1153→0.0003. Fresh runs in this docs session
+(2026-12-06, after a fresh `cmd /c npm run build`, exit 0):
+`npx lhci autorun` exited 0 and `cmd /c npm run test:lighthouse` exited 0,
+with fresh `/projects/` CLS 0.000300945176762058. On Windows,
+`npm run test:lighthouse` via `npm.ps1` can show `NativeCommandError` noise
+even when the native exit code is 0 — use `npx lhci autorun` or
+`cmd /c npm run test:lighthouse`. CLS caveat: `local("Segoe UI")` is not
+guaranteed on Linux/CI, so verify CLS in CI. The non-Lighthouse Task 12
+results above are historical Task 12 runs, not re-run in this docs session.
 
 Verification limits: the model cannot visually verify screenshots or
 pixels. Restyle verification is CSS/DOM assertions in the Playwright suite,
@@ -157,8 +165,22 @@ mode, rounded shadowed cards, tech pills, and inline SVG icons.
   `.hero-readout`, `.hero-intro`, `.fact-table`, and `.hero-reveal` no
   longer ship (asserted in `tests/e2e/restyle-sweep.spec.ts`). `.hero-enter`
   in `Hero.astro` is the current entrance-animation class and stays.
+- **Fonts (actual):** global `--font-sans` is `"Instrument Sans",
+  "Instrument Sans Fallback", ui-sans-serif, system-ui, sans-serif`
+  (`src/styles/global.css`); `Instrument Sans Fallback` is the
+  metric-matched `@font-face` using `local("Segoe UI")` (weights 400/500/600)
+  added in Task 13 (`1bfcacb`). Case studies use Instrument Serif
+  (`--font-display`) for display headings with `--font-sans` body text.
+  This corrects any earlier "home is system sans / no webfont" note in
+  `DIRECTION.md`: the home page uses the global sans stack above. Do not
+  change `--font-sans` to a system-only stack without re-verifying CLS.
+  CLS caveat: `local("Segoe UI")` is not guaranteed on Linux/CI → verify
+  CLS in CI.
 - **Verification limits:** the model cannot visually verify screenshots or
   pixels. The restyle is verified via CSS/DOM assertions, axe, overflow
   checks at 375/768/1280px, Lighthouse, and unit/e2e tests — not by eye.
-  The Task 12 gate result (including the open Lighthouse CLS failure on
-  `/projects/`) is recorded in §6 and `docs/verification/REVIEW_FINDINGS.md`.
+  The Task 12 Lighthouse CLS failure on `/projects/` is superseded by
+  Task 13 (`1bfcacb`, CLS 0.1153→0.0003); fresh `npx lhci autorun` exit 0
+  in the 2026-12-06 docs session is recorded in §6 and
+  `docs/verification/REVIEW_FINDINGS.md`, subject to the `Segoe UI`/CI
+  caveat above.

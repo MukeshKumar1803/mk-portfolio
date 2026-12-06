@@ -59,12 +59,26 @@ npm run test:a11y           # Playwright + axe accessibility scan (also part of 
 Latest full-gate run for the restyle (2026-12-06, Task 12): `npm ci`,
 `npm run check` (0 errors, 0 warnings, 1 hint), `npm test` (18 passed),
 `npm run test:e2e` (82 passed, which includes the axe accessibility scans),
-`npm run build`, and `npm run check:links` (31 links) passed.
-`npm run test:lighthouse` **failed** (exit 1): cumulative layout shift
-0.1153372115581582 on `/projects/` against a `<= 0.05` assertion, reproduced
-identically on a second run. That failure is open — see
-`docs/verification/REVIEW_FINDINGS.md`. Do not describe Lighthouse as passing
-for the restyle until a fresh run shows it green.
+`npm run build`, and `npm run check:links` (31 links) passed. At that time
+`npm run test:lighthouse` **failed** (exit 1) with cumulative layout shift
+0.1153372115581582 on `/projects/` against a `<= 0.05` assertion. That Task 12
+result is superseded: Task 13 (`1bfcacb`, "fix: reduce CLS on projects index")
+added a metric-matched `@font-face` fallback, taking `/projects/` CLS
+0.1153→0.0003. In this docs session (2026-12-06, fresh runs after a fresh
+`cmd /c npm run build`, exit 0), `npx lhci autorun` exited 0 and
+`cmd /c npm run test:lighthouse` exited 0; the fresh `/projects/` CLS was
+0.000300945176762058. (The Task 12 non-Lighthouse results above are
+historical and were not re-run in this docs session.) On Windows,
+`npm run test:lighthouse` via `npm.ps1` can show `NativeCommandError`
+noise even when the native exit code is 0 — prefer
+`npx lhci autorun` or `cmd /c npm run test:lighthouse`. See
+`docs/verification/REVIEW_FINDINGS.md`. CLS caveat: the metric-matched
+fallback is `local("Segoe UI")`, which is not guaranteed on Linux/CI, so the
+CLS result must be verified in CI; do not change `--font-sans` to a system
+sans stack without re-verifying CLS. Actual fonts: global `--font-sans` is
+Instrument Sans plus the metric-matched `Instrument Sans Fallback`
+(`local("Segoe UI")`), with Instrument Serif as the case-study display serif
+(see `src/styles/global.css` and `docs/design/DIRECTION.md`).
 
 Verification limits: the model driving this work cannot visually verify
 screenshots or pixels. The restyle was verified through CSS/DOM assertions
