@@ -161,6 +161,10 @@ test('about: three real cards (Education, Building, Certifications) with rose ar
   await expect(education).toContainText('Hyderabad');
   await expect(education).toContainText('Expected 2027');
   await expect(education).toContainText('CGPA 8.34');
+  await expect(education).toContainText('Intermediate (MPC)');
+  await expect(education).toContainText('93%');
+  await expect(education).toContainText('SSC');
+  await expect(education).toContainText('GPA 10/10');
 
   // 2. Building — real project work, no invented role or employer.
   const building = cardLocator.nth(1);
@@ -176,9 +180,11 @@ test('about: three real cards (Education, Building, Certifications) with rose ar
   const certs = cardLocator.nth(2);
   await expect(certs).toContainText('Oracle');
   await expect(certs).toContainText('AI Foundations Associate');
+  await expect(certs).toContainText('Oracle University');
   await expect(certs).toContainText('Dec 2026');
   await expect(certs).toContainText('Aviatrix');
   await expect(certs).toContainText('Multicloud Network Associate');
+  await expect(certs).toContainText('Aviatrix, Inc.');
   await expect(certs).toContainText('Jan 2026');
   await expect(certs).toContainText('Automation Anywhere');
   await expect(certs).toContainText('Advanced Automation Professional');

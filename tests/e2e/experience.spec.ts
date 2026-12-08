@@ -4,21 +4,24 @@ const experience = (page: Page) => page.locator('#experience');
 const cards = (page: Page) => experience(page).locator('[data-experience-card]');
 const pills = (page: Page) => experience(page).locator('[data-tech-pill]');
 
-// Real facts only (IMPLEMENTATION_NOTES + src/data/certifications.ts):
-// St. Martin's Engineering College, B.Tech CSE, expected 2027, CGPA 8.34,
-// Hyderabad, and the three 2026 certifications. No employment is claimed.
+// Real facts only (src/data/education.ts + src/data/certifications.ts):
+// three education entries and three certifications in resume order.
+// No employment is claimed.
 const EXPECTED_CERTIFICATIONS = [
   {
     name: 'Oracle Cloud Infrastructure Certified AI Foundations Associate',
+    issuer: 'Oracle University',
     date: 'Dec 2026',
   },
   {
-    name: 'Aviatrix Certified Engineer (ACE) — Multicloud Network Associate',
-    date: 'Jan 2026',
+    name: 'Certified Advanced Automation Professional',
+    issuer: 'Automation Anywhere',
+    date: 'Feb 2026',
   },
   {
-    name: 'Certified Advanced Automation Professional — Automation Anywhere',
-    date: 'Feb 2026',
+    name: 'Aviatrix Certified Engineer (ACE) - Multicloud Network Associate',
+    issuer: 'Aviatrix, Inc.',
+    date: 'Jan 2026',
   },
 ] as const;
 
@@ -181,7 +184,7 @@ test('experience: two cards in a md:grid-cols-2 grid with rose titles, check lis
   }
 
   // Total pill count across both cards.
-  await expect(pills(page)).toHaveCount(8);
+  await expect(pills(page)).toHaveCount(9);
 });
 
 test('experience: real education and certification facts, no fabricated employment', async ({
@@ -200,34 +203,39 @@ test('experience: real education and certification facts, no fabricated employme
     'Certifications',
   ]);
 
-  // 1. Education — real degree, college, place, year, and CGPA.
+  // 1. Education — all three real entries with credentials, years, results.
   const education = cardLocator.nth(0);
   await expect(education).toContainText('B.Tech CSE');
   await expect(education).toContainText("St. Martin's Engineering College");
   await expect(education).toContainText('Hyderabad');
   await expect(education).toContainText('Expected 2027');
-  await expect(education).toContainText('CGPA 8.34');
-  await expect(education).toContainText('Song');
-  await expect(education).toContainText('Codebase Assistant');
+  await expect(education).toContainText('Current CGPA 8.34');
+  await expect(education).toContainText('Intermediate (MPC) 93%');
+  await expect(education).toContainText('SSC GPA 10/10');
+  await expect(education).toContainText('Sri Chaitanya Junior Kalasala');
+  await expect(education).toContainText('Intermediate (MPC)');
+  await expect(education).toContainText('2023');
+  await expect(education).toContainText('93%');
+  await expect(education).toContainText('Shanti Vidya Niketan High School');
+  await expect(education).toContainText('SSC');
+  await expect(education).toContainText('2021');
+  await expect(education).toContainText('GPA 10/10');
   const educationPills = (await education.locator('[data-tech-pill]').allTextContents()).map(
     (pill) => pill.trim(),
   );
-  expect(educationPills).toEqual(['React', 'TypeScript', 'Node.js', 'Python', 'PostgreSQL']);
+  expect(educationPills).toEqual(['Python', 'Java', 'C', 'JavaScript', 'TypeScript', 'SQL']);
 
-  // 2. Certifications — the three real certificates with their dates.
+  // 2. Certifications — the three real certificates with issuers and dates.
   const certs = cardLocator.nth(1);
   for (const certification of EXPECTED_CERTIFICATIONS) {
     await expect(certs).toContainText(certification.name);
+    await expect(certs).toContainText(certification.issuer);
     await expect(certs).toContainText(certification.date);
   }
   const certPills = (await certs.locator('[data-tech-pill]').allTextContents()).map((pill) =>
     pill.trim(),
   );
-  expect(certPills).toEqual([
-    'Oracle Cloud Infrastructure',
-    'Multicloud networking',
-    'Automation Anywhere',
-  ]);
+  expect(certPills).toEqual(['Oracle Cloud Infrastructure', 'Automation Anywhere', 'Aviatrix']);
 
   // Honesty: the reference's employment slot is renamed — no employers,
   // no "Career Highlights", no logos, no invented roles or metrics.

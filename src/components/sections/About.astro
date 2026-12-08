@@ -1,5 +1,6 @@
 ---
 import { certifications } from '../../data/certifications';
+import { education } from '../../data/education';
 import { site } from '../../data/site';
 
 /**
@@ -7,8 +8,8 @@ import { site } from '../../data/site';
  * (Education / Building / Certifications — no invented employer or
  * "current role"), an italic quote taken verbatim from the previous
  * about copy, and the rose View Resume button. All facts are the
- * repository's own: degree/college/CGPA from IMPLEMENTATION_NOTES and
- * the certifications from `src/data/certifications.ts`.
+ * repository's own: education entries from `src/data/education.ts` and
+ * certifications from `src/data/certifications.ts`.
  */
 ---
 
@@ -68,11 +69,20 @@ import { site } from '../../data/site';
           </svg>
         </span>
         <h3 class="mt-4 text-xl font-bold text-gray-900 dark:text-white">Education</h3>
-        <p class="mt-3 font-medium text-gray-900 dark:text-gray-100">B.Tech CSE</p>
+        <p class="mt-3 font-medium text-gray-900 dark:text-gray-100">{education[0].credential}</p>
         <div class="mt-2 space-y-1 text-gray-600 dark:text-gray-400">
-          <p>St. Martin's Engineering College, Hyderabad</p>
-          <p>Expected 2027</p>
-          <p>CGPA 8.34</p>
+          <p>
+            {education[0].institution}{education[0].location ? `, ${education[0].location}` : ''}
+          </p>
+          <p>{education[0].year}</p>
+          <p>{education[0].result}</p>
+          {
+            education.slice(1).map((entry) => (
+              <p>
+                {entry.institution} — {entry.credential} · {entry.year} · {entry.result}
+              </p>
+            ))
+          }
         </div>
       </article>
 
@@ -138,7 +148,7 @@ import { site } from '../../data/site';
                   {certification.name}
                 </span>
                 <span class="text-sm text-gray-500 dark:text-gray-400">
-                  {certification.date}
+                  {certification.issuer} · {certification.date}
                 </span>
               </li>
             ))

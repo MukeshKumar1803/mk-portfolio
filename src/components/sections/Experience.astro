@@ -1,27 +1,32 @@
 ---
 import { certifications } from '../../data/certifications';
+import { education } from '../../data/education';
 
 /**
  * Education & Certifications (`id="experience"`): the reference's
  * Experience slot renamed so no employment is claimed. Two cards —
- * Education (St. Martin's Engineering College, B.Tech CSE, expected
- * 2027, CGPA 8.34, Hyderabad) and Certifications (the three real
+ * Education (all three real entries from `src/data/education.ts`:
+ * St. Martin's Engineering College, Sri Chaitanya Junior Kalasala,
+ * Shanti Vidya Niketan High School) and Certifications (the three real
  * certificates from `src/data/certifications.ts`) — each with a rose
  * title, a "Key achievements" check list of real facts, and "Tech
  * stack" pills. No employer names, company logos, or monograms.
  */
+const primaryEducation = education[0];
+const earlierEducation = education.slice(1);
+
 const educationHighlights = [
-  'B.Tech CSE — Expected 2027',
-  'CGPA 8.34',
-  'Built Song, a music PWA, and Codebase Assistant, a local RAG pipeline, alongside coursework',
+  'Current CGPA 8.34',
+  'Intermediate (MPC) 93%',
+  'SSC GPA 10/10',
 ] as const;
 
-const educationTech = ['React', 'TypeScript', 'Node.js', 'Python', 'PostgreSQL'] as const;
+const educationTech = ['Python', 'Java', 'C', 'JavaScript', 'TypeScript', 'SQL'] as const;
 
 const certificationTech = [
   'Oracle Cloud Infrastructure',
-  'Multicloud networking',
   'Automation Anywhere',
+  'Aviatrix',
 ] as const;
 
 const cardClass =
@@ -47,10 +52,18 @@ const pillClass =
     <div class="mt-12 grid gap-6 md:grid-cols-2">
       <article data-experience-card class={cardClass}>
         <h3 class="text-xl font-bold text-rose-500 dark:text-rose-400 md:text-2xl">
-          St. Martin's Engineering College
+          {primaryEducation.institution}
         </h3>
-        <p class="mt-2 font-semibold text-gray-900 dark:text-gray-100">B.Tech CSE</p>
-        <p class="mt-1 text-gray-600 dark:text-gray-400">Hyderabad — Expected 2027</p>
+        <p class="mt-2 font-semibold text-gray-900 dark:text-gray-100">
+          {primaryEducation.credential}
+        </p>
+        <p class="mt-1 text-gray-600 dark:text-gray-400">
+          {
+            primaryEducation.location
+              ? `${primaryEducation.location} — ${primaryEducation.year}`
+              : primaryEducation.year
+          }
+        </p>
 
         <h4 class="mt-6 text-base font-semibold text-gray-900 dark:text-white">
           Key achievements
@@ -75,6 +88,24 @@ const pillClass =
                   <path d="m9 12 2 2 4-4" />
                 </svg>
                 <span class="text-gray-700 dark:text-gray-300">{highlight}</span>
+              </li>
+            ))
+          }
+        </ul>
+
+        <h4 class="mt-6 text-base font-semibold text-gray-900 dark:text-white">
+          Earlier education
+        </h4>
+        <ul class="mt-3 space-y-3">
+          {
+            earlierEducation.map((entry) => (
+              <li>
+                <span class="block font-medium text-gray-900 dark:text-gray-100">
+                  {entry.institution}
+                </span>
+                <span class="block text-sm text-gray-500 dark:text-gray-400">
+                  {entry.credential} · {entry.year} · {entry.result}
+                </span>
               </li>
             ))
           }
@@ -130,7 +161,7 @@ const pillClass =
                     {certification.name}
                   </span>
                   <span class="block text-sm text-gray-500 dark:text-gray-400">
-                    {certification.date}
+                    {certification.issuer} · {certification.date}
                   </span>
                 </span>
               </li>
