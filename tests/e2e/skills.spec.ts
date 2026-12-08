@@ -4,38 +4,16 @@ const skills = (page: Page) => page.locator('#skills');
 const groups = (page: Page) => skills(page).locator('[data-skill-group]');
 const cards = (page: Page) => skills(page).locator('[data-skill-card]');
 
-// Evidence-only inventory: Song stack + Codebase Assistant stack (content
-// frontmatter) plus the stack lists removed from the old About section
-// (REST, RLS, MySQL, Git and the unversioned names). No reference-project
+// Inventory mirroring the current resume: languages, the stacks behind Song
+// and Codebase Assistant, and the CS fundamentals. No reference-project
 // technologies, nothing invented.
 const EXPECTED_GROUPS: Array<{ title: string; skills: string[] }> = [
-  {
-    title: 'Frontend',
-    skills: ['React', 'TypeScript', 'Tailwind CSS', 'Vite', 'Zustand', 'React Router', 'PWA'],
-  },
-  {
-    title: 'Backend',
-    skills: ['Node.js', 'Express', 'Python', 'FastAPI', 'REST', 'JWT'],
-  },
-  {
-    title: 'Data',
-    skills: ['PostgreSQL', 'Supabase', 'MySQL', 'ChromaDB', 'RLS'],
-  },
-  {
-    title: 'AI & ML',
-    skills: [
-      'LlamaIndex',
-      'Ollama',
-      'llama.cpp',
-      'BM25',
-      'jina-embeddings-v2-base-code',
-      'Qwen2.5-Coder',
-    ],
-  },
-  {
-    title: 'Tools',
-    skills: ['Git', 'Cloudflare Pages', 'Render', 'VS Code extension API'],
-  },
+  { title: 'Languages', skills: ['Python', 'Java', 'C', 'JavaScript', 'TypeScript', 'SQL'] },
+  { title: 'Frontend', skills: ['HTML', 'CSS', 'React'] },
+  { title: 'Backend', skills: ['Node.js', 'Express.js', 'FastAPI', 'REST APIs'] },
+  { title: 'Database', skills: ['MySQL', 'PostgreSQL (Supabase)', 'ChromaDB'] },
+  { title: 'Tools', skills: ['Git', 'GitHub', 'VS Code', 'Ollama'] },
+  { title: 'Concepts', skills: ['OOP', 'Data Structures', 'DBMS', 'RAG', 'Vector Search'] },
 ];
 
 test.beforeEach(async ({ page }) => {
@@ -118,14 +96,14 @@ test('skills: section shell, My Skills heading, summary, placement after About',
   expect(afterAbout).toBe(true);
 });
 
-test('skills: five evidenced groups with subheadings and flex-wrap card lists', async ({
+test('skills: six resume-matched groups with subheadings and flex-wrap card lists', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/');
 
   const groupLocator = groups(page);
-  await expect(groupLocator).toHaveCount(5);
+  await expect(groupLocator).toHaveCount(6);
 
   const headings = await groupLocator.locator('h3').allTextContents();
   expect(headings.map((heading) => heading.trim())).toEqual(
@@ -154,8 +132,9 @@ test('skills: five evidenced groups with subheadings and flex-wrap card lists', 
   }
 
   // Honesty: no reference-project technologies, no invented proficiency
-  // percentages, and no fabricated media in the section.
-  await expect(skills(page)).not.toContainText(/Java|Spring|Mongo|Angular|Vue|Kubernetes|AWS/);
+  // percentages, and no fabricated media in the section. Java is a real
+  // resume language, so it is not part of the negative list.
+  await expect(skills(page)).not.toContainText(/Spring|Mongo|Angular|Vue|Kubernetes|AWS/);
   await expect(skills(page)).not.toContainText('%');
   await expect(skills(page).locator('img')).toHaveCount(0);
   await expect(skills(page).locator('video')).toHaveCount(0);

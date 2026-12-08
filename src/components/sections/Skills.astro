@@ -4,11 +4,10 @@ import { skillGroups } from '../../data/skills';
 
 /**
  * Skills (`id="skills"`): two-tone "My Skills" heading, a summary line
- * naming the real projects, then Frontend / Backend / Data / AI & ML /
- * Tools groups of `SkillCard`s (`flex flex-wrap`). The inventory comes
- * from `src/data/skills.ts` — our project stacks plus the tech lists that
- * were removed from the old About section; nothing borrowed, nothing
- * invented.
+ * naming the real projects, then Languages / Frontend / Backend / Database /
+ * Tools / Concepts groups of `SkillCard`s (`flex flex-wrap`). The inventory
+ * comes from `src/data/skills.ts` and mirrors the current resume; nothing
+ * borrowed, nothing invented.
  */
 ---
 
@@ -28,8 +27,9 @@ import { skillGroups } from '../../data/skills';
     <p
       class="mx-auto mt-4 max-w-3xl text-center text-gray-600 dark:text-gray-400"
     >
-      Technology I have used to build Song and Codebase Assistant — from
-      interfaces and APIs to local AI and the tools around them.
+      Technology I use across Song and Codebase Assistant - Python, TypeScript,
+      FastAPI, React, PostgreSQL, and local LLM tooling - plus the computer
+      science fundamentals behind them.
     </p>
 
     {

@@ -1,18 +1,10 @@
 /**
- * Skills inventory — evidence only (DIRECTION.md, Skills section).
+ * Skills inventory — mirrors the current resume.
  *
- * Every name below is sourced from this repository's own material:
- * - Frontend/Backend/Data platform names: Song's `stack` frontmatter
- *   (`src/content/projects/song.mdx`) and the tech lists that lived in the
- *   pre-restyle About section (React/Tailwind/Zustand/Vite; Node.js/
- *   Express/REST/JWT; PostgreSQL/Supabase/RLS/MySQL; Cloudflare Pages/
- *   Render/Git).
- * - AI & ML / Tools names: Codebase Assistant's `stack` frontmatter
- *   (`src/content/projects/codebase-assistant.mdx`).
- *
- * Nothing is copied from the reference portfolio and no proficiency
- * percentages or rankings are claimed. Version suffixes from the project
- * stacks are dropped, matching the old About lists' unversioned names.
+ * Six groups covering languages, the stacks behind Song and Codebase
+ * Assistant, the tools used day to day, and the CS fundamentals behind the
+ * work. No reference-project technologies and no proficiency percentages or
+ * rankings are claimed.
  */
 export type SkillIcon =
   | 'bot'
@@ -56,51 +48,43 @@ const inkHeading = 'text-gray-900 dark:text-white';
 
 export const skillGroups: readonly SkillGroup[] = [
   {
-    title: 'Frontend',
+    title: 'Languages',
     headingClass: roseHeading,
     skills: [
-      { name: 'React', icon: 'code' },
+      { name: 'Python', icon: 'terminal' },
+      { name: 'Java', icon: 'code' },
+      { name: 'C', icon: 'cpu' },
+      { name: 'JavaScript', icon: 'code' },
       { name: 'TypeScript', icon: 'file' },
-      { name: 'Tailwind CSS', icon: 'palette' },
-      { name: 'Vite', icon: 'zap' },
-      { name: 'Zustand', icon: 'refresh' },
-      { name: 'React Router', icon: 'compass' },
-      { name: 'PWA', icon: 'smartphone' },
+      { name: 'SQL', icon: 'database' },
+    ],
+  },
+  {
+    title: 'Frontend',
+    headingClass: inkHeading,
+    skills: [
+      { name: 'HTML', icon: 'globe' },
+      { name: 'CSS', icon: 'palette' },
+      { name: 'React', icon: 'code' },
     ],
   },
   {
     title: 'Backend',
-    headingClass: inkHeading,
-    skills: [
-      { name: 'Node.js', icon: 'server' },
-      { name: 'Express', icon: 'layers' },
-      { name: 'Python', icon: 'terminal' },
-      { name: 'FastAPI', icon: 'zap' },
-      { name: 'REST', icon: 'globe' },
-      { name: 'JWT', icon: 'key' },
-    ],
-  },
-  {
-    title: 'Data',
     headingClass: roseHeading,
     skills: [
-      { name: 'PostgreSQL', icon: 'database' },
-      { name: 'Supabase', icon: 'cloud' },
-      { name: 'MySQL', icon: 'database' },
-      { name: 'ChromaDB', icon: 'box' },
-      { name: 'RLS', icon: 'shield' },
+      { name: 'Node.js', icon: 'server' },
+      { name: 'Express.js', icon: 'layers' },
+      { name: 'FastAPI', icon: 'zap' },
+      { name: 'REST APIs', icon: 'globe' },
     ],
   },
   {
-    title: 'AI & ML',
+    title: 'Database',
     headingClass: inkHeading,
     skills: [
-      { name: 'LlamaIndex', icon: 'search' },
-      { name: 'Ollama', icon: 'bot' },
-      { name: 'llama.cpp', icon: 'cpu' },
-      { name: 'BM25', icon: 'search' },
-      { name: 'jina-embeddings-v2-base-code', icon: 'sparkles' },
-      { name: 'Qwen2.5-Coder', icon: 'message' },
+      { name: 'MySQL', icon: 'database' },
+      { name: 'PostgreSQL (Supabase)', icon: 'cloud' },
+      { name: 'ChromaDB', icon: 'box' },
     ],
   },
   {
@@ -108,9 +92,20 @@ export const skillGroups: readonly SkillGroup[] = [
     headingClass: roseHeading,
     skills: [
       { name: 'Git', icon: 'git' },
-      { name: 'Cloudflare Pages', icon: 'cloud' },
-      { name: 'Render', icon: 'server' },
-      { name: 'VS Code extension API', icon: 'box' },
+      { name: 'GitHub', icon: 'git' },
+      { name: 'VS Code', icon: 'box' },
+      { name: 'Ollama', icon: 'bot' },
+    ],
+  },
+  {
+    title: 'Concepts',
+    headingClass: inkHeading,
+    skills: [
+      { name: 'OOP', icon: 'layout' },
+      { name: 'Data Structures', icon: 'layers' },
+      { name: 'DBMS', icon: 'database' },
+      { name: 'RAG', icon: 'search' },
+      { name: 'Vector Search', icon: 'search' },
     ],
   },
 ] as const;
