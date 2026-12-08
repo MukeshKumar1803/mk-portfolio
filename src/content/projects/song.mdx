@@ -1,7 +1,7 @@
 ---
 title: Song
 tagline: A private music player that keeps playing when the phone locks.
-summary: Song is an installable, full-stack music PWA. It streams at up to 320 kbps, syncs likes and playlists through Supabase, and treats mobile background audio as a first-class engineering problem.
+summary: Song is an installable, full-stack music PWA streaming at up to 320 kbps. Single-audio background playback, pre-resolved tracks, single-flight JWT sync, failure-tolerant Spotify-to-Saavn import, PostgreSQL RLS, and optimistic Zustand rollbacks back liked songs, playlists, history, and queues.
 role: Solo developer — product, frontend, API, database, deployment
 timeframe: 2025 — present
 status: live
@@ -36,8 +36,9 @@ metrics:
 
 links:
   live: https://song-frontend.pages.dev/
-  source: https://github.com/mk90909876-art/Song-Frontend
-  secondarySource: https://github.com/mk90909876-art/Song-Backend
+  source: https://github.com/MukeshKumar1803/Song-Frontend
+  sourceLabel: Frontend source
+  secondarySource: https://github.com/MukeshKumar1803/Song-Backend
   secondaryLabel: Backend source
 
 cover: ../../assets/projects/song/cover.webp
@@ -57,11 +58,12 @@ seo:
 problem: Consumer music apps are built for ad inventory, not the listener. Song asks whether a browser player can feel native enough to install — and what it takes to keep working when the network, token, or operating system gets in the way.
 
 highlights:
-  - One audio element plus a silent Web Audio buffer keeps background playback alive without stealing Media Session.
-  - A single-flight Axios refresh queue and BroadcastChannel sync prevent concurrent 401 stampedes and cross-tab token drift.
-  - Optimistic Zustand mutations with a localStorage cache make likes and playlists instant while Supabase RLS remains the authorization boundary.
-  - A custom service worker, manifest, iOS splash screens, and app shortcuts make the PWA installable and repeat visits fast.
-  - Helmet, HSTS, a CORS allowlist, Zod validation, and three rate-limit tiers harden a free-tier Express API.
+  - Single `<audio>` + silent Web Audio `AudioContext`, Screen Wake Lock, and Media Session keep gapless mobile background playback alive.
+  - Pre-resolve stream URLs 15 seconds before track end; batch-fetch queued metadata (5 initial, 3 rolling) before mobile background throttling.
+  - Single-flight JWT refresh queue, offline/network isolation, and BroadcastChannel cross-tab sync prevent concurrent 401 stampedes and session drift.
+  - Spotify-to-Saavn importer behind an Express proxy with Zod validation, tiered rate limiting, and batched `Promise.allSettled`.
+  - PostgreSQL RLS, DB-enforced storage caps, optimistic Zustand rollbacks, and a Service Worker separating static assets from CDN audio.
+  - Installable PWA shell, repeat-visit caching, iOS splash screens, app shortcuts, and hardened Express API defaults.
 ---
 
 import Callout from '../../components/Callout.astro';
@@ -92,7 +94,7 @@ system gets in the way.
 Song ships as a React 19 PWA with a Node/Express API and a Supabase data layer.
 The product includes search across songs, artists, and playlists; liked songs;
 custom playlists; play history; a smart auto-queue; dark, light, and system
-themes; Spotify playlist import; and an installable PWA shell.
+themes; Spotify-to-Saavn playlist import; and an installable PWA shell.
 
 The interesting work is underneath those screens.
 
@@ -114,13 +116,17 @@ Audio URLs are resolved through the API and streamed from the CDN.
 controlling the real player. The OS also ducks or pauses audio when it thinks the
 tab is idle.
 
-**Decision.** `playerStore` owns exactly one `<audio>` element. A silent looping
-buffer in a Web Audio `AudioContext` keeps the session alive without creating a
-second media element. A wake lock is requested during playback, a volume nudge
-runs every three seconds to resist ducking, and `visibilitychange` resumes the
-context, re-acquires the wake lock, and recovers playback if the OS ended the
-track. Media Session metadata and action handlers are registered once and updated
-per track.
+**Decision.** `playerStore` owns a single `<audio>` element. A silent Web Audio
+`AudioContext`, fed a silent looping buffer, keeps the session alive without
+creating a second media element. A Screen Wake Lock is requested during
+playback, a volume nudge runs every three seconds to resist ducking, and
+`visibilitychange` resumes the context, re-acquires the wake lock, and recovers
+playback if the OS ended the track. Media Session metadata and action handlers
+are registered once and updated per track.
+
+**Track transitions.** Stream URLs are pre-resolved 15 seconds before track end.
+Queued metadata is batch-fetched (5 initial, 3 rolling) before mobile background
+throttling.
 
 **Tradeoff.** The silent buffer costs a small amount of battery. The volume nudge
 is a heuristic, not a platform API. iOS still imposes its own background limits,
@@ -138,10 +144,11 @@ access token expires, every request receives a 401. Without coordination, each o
 starts a refresh; refresh-token rotation invalidates the others, and the user is
 logged out mid-session.
 
-**Decision.** The Axios response interceptor keeps one `isRefreshing` flag and a
-`failedQueue`. The first 401 starts a refresh through a bare Axios client with no
-interceptors. Later 401s join the queue. When the refresh succeeds, the queue is
-flushed with the new token and each request is retried once.
+**Decision.** The Axios response interceptor keeps a single-flight JWT refresh
+queue: one `isRefreshing` flag and a `failedQueue`. The first 401 starts a refresh
+through a bare Axios client with no interceptors. Later parallel 401s join the
+queue. When the refresh succeeds, the queue is flushed with the new token and
+each request is retried once.
 
 ```js
 if (isRefreshing) {
@@ -154,8 +161,9 @@ if (isRefreshing) {
 }
 ```
 
-`BroadcastChannel` shares the new token pair with other tabs. Only a definitive
-4xx refresh failure logs out; a network error does not.
+`BroadcastChannel` shares the new token pair with other tabs. Offline and
+transient network errors are isolated from auth expirations; only a definitive
+4xx refresh failure logs out.
 
 **Tradeoff.** The queue is in-memory per tab; a hard crash still requires a fresh
 login. Cross-tab sync covers the common multi-tab case, not an offline browser
@@ -170,10 +178,12 @@ tabs converge on one token pair.
 Reading the library on every launch makes it feel network-bound. Trusting the
 client for authorization would be unsafe.
 
-**Decision.** Zustand applies like and playlist mutations locally first and
-persists a cache to `localStorage` for instant paint. The request runs in the
-background; a failure rolls the state back and surfaces a toast. Supabase RLS
-enforces ownership on every row, and the service-role key stays on the server.
+**Decision.** Zustand applies optimistic like and playlist mutations locally
+first and persists a cache to `localStorage` for instant paint. The request runs
+in the background; a failure triggers an optimistic Zustand rollback and
+surfaces a toast. PostgreSQL RLS enforces ownership on every row,
+database-enforced storage caps bound per-user storage, and the service-role key
+stays on the server.
 
 **Tradeoff.** Conflicts are last-write-wins per user. There is no merge UI for two
 offline devices editing the same playlist.
@@ -181,19 +191,28 @@ offline devices editing the same playlist.
 **Result.** Instant feedback, a library that survives reloads, and an
 authorization boundary that does not depend on the UI being correct.
 
+## Failure-tolerant import
+
+The Spotify-to-Saavn importer runs behind an Express proxy with Zod payload
+validation. Tiered rate limiting protects the proxy, and track lookups are
+batched with `Promise.allSettled`; partial API failures are isolated instead of
+failing the whole playlist import.
+
 ## PWA without a framework
 
 **Problem.** A browser tab is easy to close and easy to forget. An installed app
 needs an icon, a splash screen, a standalone window, and a shell that loads
 without a network round trip.
 
-**Decision.** Song ships a web app manifest, a custom service worker with a
+**Decision.** Song ships a web app manifest, a custom Service Worker with a
 cache-first shell, iOS startup images for the common device sizes, and app
-shortcuts for Search and Library.
+shortcuts for Search and Library. The Service Worker separates static assets
+from CDN audio streams.
 
 <Callout type="warning" title="Offline means the shell">
-The service worker caches the app shell. It does not cache the catalog or the
-audio stream. "Offline" here is a fast, reliable launch — not offline music.
+The Service Worker caches the app shell and separates static assets from CDN
+audio. It does not cache the catalog or the audio stream. "Offline" here is a
+fast, reliable launch — not offline music.
 </Callout>
 
 **Tradeoff.** Cache invalidation needs a version bump when the shell changes.
@@ -204,7 +223,7 @@ visit even on a weak connection.
 
 ## Security posture
 
-- Supabase row-level security on five user tables.
+- PostgreSQL RLS on five user tables.
 - Service-role key used only on the server.
 - Helmet with HSTS, clickjacking protection, and no MIME sniffing.
 - Explicit CORS allowlist for the production frontend and local development.
@@ -219,8 +238,8 @@ visit even on a weak connection.
 - Search across songs, artists, and playlists, with artist drill-down and
   playlist preview/import.
 - Liked songs, custom playlists, play history, and an auto-refilling queue.
-- Spotify playlist import: server extracts metadata, client matches tracks on
-  JioSaavn.
+- Spotify-to-Saavn importer with validated proxy requests and partial-failure
+  tolerance.
 - Dark, light, and system themes; session and queue persistence across reloads.
 - Installable PWA with an offline shell, iOS splash screens, and app shortcuts.
 - JWT auth with silent refresh, cross-tab sync, and a queued-retry interceptor.

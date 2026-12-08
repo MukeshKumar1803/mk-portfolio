@@ -17,13 +17,13 @@ test('Song case study renders header and links without framing the app', async (
     page.getByRole('link', { name: /frontend source/i }),
   ).toHaveAttribute(
     'href',
-    'https://github.com/mk90909876-art/Song-Frontend',
+    'https://github.com/MukeshKumar1803/Song-Frontend',
   );
   await expect(
     page.getByRole('link', { name: /backend source/i }),
   ).toHaveAttribute(
     'href',
-    'https://github.com/mk90909876-art/Song-Backend',
+    'https://github.com/MukeshKumar1803/Song-Backend',
   );
 
   await expect(page.getByText(/320 kbps/).first()).toBeVisible();
@@ -47,6 +47,16 @@ test('Codebase Assistant case study renders metrics without a public demo', asyn
   await expect(
     page.getByRole('heading', { name: 'Screens' }),
   ).toHaveCount(0);
+  await expect(
+    page.getByRole('link', { name: 'Source', exact: true }),
+  ).toHaveAttribute(
+    'href',
+    'https://github.com/MukeshKumar1803/CodeBase-Assistant',
+  );
+  await expect(
+    page.getByRole('link', { name: /frontend source/i }),
+  ).toHaveCount(0);
+  await expect(page.getByRole('link', { name: /live demo/i })).toHaveCount(0);
 });
 
 test('case-study page has a breadcrumb and a way back to all projects', async ({

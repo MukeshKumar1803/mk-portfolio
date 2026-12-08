@@ -1,7 +1,7 @@
 ---
 title: Codebase Assistant
 tagline: An AI assistant that answers questions about your codebase, running entirely on your machine.
-summary: Codebase Assistant, an offline RAG-based VS Code extension, answers natural-language questions about a JavaScript or TypeScript codebase with hybrid retrieval and citations of exact file paths and line numbers.
+summary: A fully offline VS Code extension answers natural-language questions about JavaScript/TypeScript repositories. FastAPI uses Tree-sitter AST chunking, jina-embeddings-v2-base-code in ChromaDB, hybrid dense + BM25 retrieval with re-ranking, and local Qwen2.5-Coder inference with exact line-level citations.
 role: Solo developer — product, backend, retrieval pipeline, local inference, VS Code extension
 timeframe: 2025 — present
 status: completed
@@ -12,7 +12,7 @@ draft: false
 stack:
   - Python
   - FastAPI
-  - LlamaIndex
+  - Tree-sitter
   - ChromaDB
   - TypeScript
   - VS Code extension API
@@ -32,7 +32,8 @@ metrics:
   - value: "AST-aware"
     label: Chunking strategy
 
-links: {}
+links:
+  source: https://github.com/MukeshKumar1803/CodeBase-Assistant
 
 cover: ../../assets/projects/codebase-assistant/cover.webp
 coverAlt: "Codebase Assistant cover: the words Codebase Assistant in large serif type above the text 'Answers questions about your code without leaving your machine,' with a blue ruled plate on a pale background."
@@ -50,9 +51,12 @@ seo:
 problem: When a developer wants an assistant to reason about their own codebase, generic tools need remote access and context that may not fit the repository. The Codebase Assistant asks whether a local, fully offline retrieval pipeline can answer natural-language questions about a JavaScript or TypeScript codebase.
 
 highlights:
-  - A local Qwen2.5-Coder model answers questions from a hybrid dense and sparse retrieval index, with no network calls at query time.
-  - LlamaIndex CodeSplitter performs AST-aware chunking for code.
-  - Incremental reindexing on file save, multi-turn chat memory, and citations of exact file paths and line numbers in every answer.
+  - Fully offline VS Code extension; no data leaves the machine.
+  - FastAPI backend with Tree-sitter AST chunking (200–1500 character bounds) and file-role headers, replacing generic splitters.
+  - "`jina-embeddings-v2-base-code` embeddings in ChromaDB."
+  - Hybrid dense + BM25 retrieval with re-ranking.
+  - Qwen2.5-Coder 3B/7B via Ollama/llama.cpp at 20 tok/s on CPU.
+  - MD5-cached incremental reindexing on save, multi-turn memory, and exact file-path + line-number citations.
 
 ---
 
@@ -67,27 +71,31 @@ The question I wanted to answer was narrower: can a fully offline assistant, run
 - The tool must run fully offline; no data leaves the machine at any stage.
 - Inference has to fit on a CPU-only laptop.
 - Local model sizes are limited to Qwen2.5-Coder at 3B or 7B, served through Ollama and llama.cpp.
-- The work is a completed local tool, not a hosted product with a public URL or repository.
+- The work is a completed local tool, not a hosted product. The verified source repository contains the implementation; no inference runs remotely.
 
 ## What I built
 
-A VS Code extension backed by a FastAPI service. The backend uses LlamaIndex with a CodeSplitter for AST-aware chunking, persists embeddings in ChromaDB, and serves local inference through Ollama and llama.cpp.
+A fully offline VS Code extension backed by FastAPI; no data leaves the machine. The backend uses Tree-sitter AST chunking for AST-aware chunking. Chunks have 200–1500 character bounds and carry file-role headers, replacing generic splitters. `jina-embeddings-v2-base-code` embeddings are persisted in ChromaDB, and local inference is served through Ollama and llama.cpp.
 
 ## Architecture
 
-The extension collects the question and the local repository context. The FastAPI backend embeds the question, retrieves relevant chunks, and passes them to the local model, which answers with citations pointing at exact file paths and line numbers.
+The extension collects the question and local repository context. The FastAPI backend embeds the question, retrieves relevant chunks, and passes them to the local model. Multi-turn memory carries conversation context; answers cite exact file paths and line numbers, with exact line-level citations pointing back to source.
+
+## Incremental reindexing
+
+On save, MD5-cached incremental reindexing reuses unchanged content and reprocesses changed files. A measured full local reindex on CPU indexed 36 files / 126 chunks in 115.8s.
 
 ## Hybrid retrieval
 
-Retrieval combines dense embeddings with BM25 sparse retrieval, then re-ranks before the answer is generated. Dense vectors capture meaning, BM25 captures exact identifier and keyword matches, and re-ranking keeps the most relevant chunks in the final context.
+Retrieval combines dense embeddings from `jina-embeddings-v2-base-code` with BM25 sparse retrieval, then re-ranks before the answer is generated. Dense vectors capture meaning, BM25 captures exact identifier and keyword matches, and re-ranking keeps the most relevant chunks in the final context.
 
 ## Local inference
 
-The local model is Qwen2.5-Coder, sized at 3B or 7B, run through Ollama and llama.cpp. On a CPU-only laptop it sustains 20 tok/s, which keeps answers arriving at conversational speed.
+Qwen2.5-Coder 3B/7B runs through Ollama and llama.cpp, sustaining 20 tok/s on CPU. On a CPU-only laptop, answers arrive at conversational speed.
 
 ## Tradeoffs
 
-- Index freshness: the pipeline reindexes on file save, but the design intent for full rebuilds on structural changes was not exercised end to end.
+- Index freshness: MD5-cached incremental reindexing on save reuses unchanged content; full rebuilds on structural changes were not exercised end to end.
 - Answer grounding limits: answers cite exact file paths and line numbers, but no accuracy figure was measured; grounding quality is design intent, not a benchmarked result.
 - No cross-repo support: the assistant is built around a single repository at a time.
 - Hardware ceiling: CPU-only inference caps the model size and speed that can be served.

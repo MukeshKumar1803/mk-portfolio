@@ -22,7 +22,7 @@ const SONG_STACK = [
 const CODEBASE_STACK = [
   'Python',
   'FastAPI',
-  'LlamaIndex',
+  'Tree-sitter',
   'ChromaDB',
   'TypeScript',
   'VS Code extension API',
@@ -140,7 +140,7 @@ test('projects home: reference cards, cover, metrics, pills, conditional actions
       stack: SONG_STACK,
       metrics: ['320 kbps', 'RLS-protected tables', '100'],
       live: 'https://song-frontend.pages.dev/',
-      source: 'https://github.com/mk90909876-art/Song-Frontend',
+      source: 'https://github.com/MukeshKumar1803/Song-Frontend',
     },
     {
       title: 'Codebase Assistant',
@@ -148,7 +148,7 @@ test('projects home: reference cards, cover, metrics, pills, conditional actions
       stack: CODEBASE_STACK,
       metrics: ['20 tok/s', 'AST-aware', '3B/7B'],
       live: null,
-      source: null,
+      source: 'https://github.com/MukeshKumar1803/CodeBase-Assistant',
     },
   ];
 
@@ -215,14 +215,17 @@ test('projects home: reference cards, cover, metrics, pills, conditional actions
       await expect(live).toHaveText('Live demo');
       await expect(live).toHaveAttribute('href', want.live);
       expect((await live.getAttribute('class')) ?? '').toContain('btn-rose');
+    } else {
+      await expect(card.getByRole('link', { name: /live demo/i })).toHaveCount(0);
+    }
 
+    if (want.source) {
       const source = card.getByRole('link', { name: /source/i });
       await expect(source).toBeVisible();
       await expect(source).toHaveText('Source');
       await expect(source).toHaveAttribute('href', want.source);
       expect((await source.getAttribute('class')) ?? '').toContain('btn-rose-outline');
     } else {
-      await expect(card.getByRole('link', { name: /live demo/i })).toHaveCount(0);
       await expect(card.getByRole('link', { name: /source/i })).toHaveCount(0);
     }
   }
@@ -371,10 +374,10 @@ test('song case study: restyled header, pills, metrics, diagram, callout, link-o
   await expect(liveApp).toHaveAttribute('href', 'https://song-frontend.pages.dev/');
   expect((await liveApp.getAttribute('class')) ?? '').toContain('btn-rose');
   const frontend = page.getByRole('link', { name: /frontend source/i });
-  await expect(frontend).toHaveAttribute('href', 'https://github.com/mk90909876-art/Song-Frontend');
+  await expect(frontend).toHaveAttribute('href', 'https://github.com/MukeshKumar1803/Song-Frontend');
   expect((await frontend.getAttribute('class')) ?? '').toContain('btn-rose-outline');
   const backend = page.getByRole('link', { name: /backend source/i });
-  await expect(backend).toHaveAttribute('href', 'https://github.com/mk90909876-art/Song-Backend');
+  await expect(backend).toHaveAttribute('href', 'https://github.com/MukeshKumar1803/Song-Backend');
   expect((await backend.getAttribute('class')) ?? '').toContain('btn-rose-outline');
 
   // Stack as pills.

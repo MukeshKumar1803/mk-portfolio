@@ -91,6 +91,7 @@ const projects = defineCollection({
         .object({
           live: httpUrl.optional(),
           source: httpUrl.optional(),
+          sourceLabel: z.string().optional(),
           secondarySource: httpUrl.optional(),
           secondaryLabel: z.string().optional(),
         })
