@@ -12,9 +12,12 @@ The attached resume is authoritative for personal data, profile wording,
 skills, education, certifications, and project bullet points. The actual
 project repository (`C:\Users\mk107\Documents\project_final_year\offline-rag-codebase-assistant`)
 and the owner's GitHub account refine project-specific wording and links.
-Where the resume and project docs differ on chunking, use "LlamaIndex
-CodeSplitter (tree-sitter)" — the project architecture document describes
-LlamaIndex CodeSplitter as tree-sitter-based.
+Where the resume and the project's actual implementation differ on chunking,
+the owner's 2026-12-08 correction is authoritative: the implementation replaced
+generic splitters with Tree-sitter AST chunking (200–1500 character bounds) and
+file-role headers, indexing 36 files (126 chunks) in 115.8s on CPU, with exact
+line-level citations and MD5-cached incremental reindexing on save. The site
+must use this wording, not "LlamaIndex CodeSplitter".
 
 Verified links:
 
@@ -44,7 +47,7 @@ Verified links:
 ## Decisions
 
 1. **Resume PDF wins for content; project docs win for technical precision.**
-   Codebase Assistant says "LlamaIndex CodeSplitter (tree-sitter)".
+   Codebase Assistant uses Tree-sitter AST chunking per the owner's correction.
 2. **Skills mirror the resume exactly:** Languages, Frontend, Backend, Database,
    Tools, Concepts. This replaces the current Frontend/Backend/Data/AI & ML/Tools
    grouping.

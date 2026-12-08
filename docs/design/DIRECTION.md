@@ -196,9 +196,9 @@ SEO contracts are kept.
 
 ### Skills (`id="skills"`)
 
-- Heading plus summary line; skill groups (Frontend / Backend / Data /
-  AI & ML / Tools) rendered as `rounded-lg shadow` skill cards with rose
-  icons and `flex-wrap` pill/card lists.
+- Heading plus summary line; skill groups (Languages / Frontend /
+  Backend / Database / Tools / Concepts) rendered as `rounded-lg shadow`
+  skill cards with rose icons and `flex-wrap` pill/card lists.
 - **Evidence only:** skills come from our project stacks and About tech
   list. No items borrowed from the reference, no invented tools, and no
   proficiency percentages or rankings without a source.
@@ -212,9 +212,10 @@ SEO contracts are kept.
   (`border-gray-200 dark:border-gray-700`).
 - Content: real education (St. Martin's Engineering College, expected
   2027, CGPA 8.34) and real certifications (Oracle OCI AI Foundations
-  Associate, Dec 2026; Aviatrix ACE Multicloud Network Associate,
-  Jan 2026; Automation Anywhere Certified Advanced Automation
-  Professional, Feb 2026).
+  Associate, Oracle University, Dec 2026; Aviatrix ACE Multicloud
+  Network Associate, Aviatrix, Inc., Jan 2026; Automation Anywhere
+  Certified Advanced Automation Professional, Automation Anywhere, Feb
+  2026).
 - No fabricated company logos, employer names, dates, or achievements.
   Where a logo/avatar tile is needed, use our generated monogram or no
   tile. Checkmarks and tech pills (`rounded-full`) may decorate real
@@ -243,7 +244,7 @@ SEO contracts are kept.
 - Details: rose icons with labelled rows — real email
   (`mukeshkumar924725@gmail.com`), location (Hyderabad, India), and
   socials that exist (Email, GitHub
-  `https://github.com/mk90909876-art`). No LinkedIn/LeetCode or other
+  `https://github.com/MukeshKumar1803`). No LinkedIn/LeetCode or other
   profiles are invented.
 - Form: Name / Email / Message fields with visible labels, and a rose
   submit that **composes a `mailto:`** (`subject`/`body` built from the
@@ -298,7 +299,7 @@ SEO contracts are kept.
   take **no verbatim code, copy, or assets** from it. Reimplement
   equivalent structure in our own code.
 - **Own data** used instead: `Mukesh Kumar`,
-  `mukeshkumar924725@gmail.com`, `https://github.com/mk90909876-art`,
+  `mukeshkumar924725@gmail.com`, `https://github.com/MukeshKumar1803`,
   repo `mukesh-portfolio`, résumé
   `public/resume/Mukesh-Kumar-Resume.pdf`, St. Martin's Engineering
   College (expected 2027, CGPA 8.34), and the three certifications

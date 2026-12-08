@@ -38,8 +38,11 @@ Vitest, Playwright, axe, Lighthouse, linkinator.
   Automation Professional (Automation Anywhere, Feb 2026); Aviatrix Certified
   Engineer (ACE) - Multicloud Network Associate (Aviatrix, Inc., Jan 2026).
 - Project links: Song frontend/backend and Codebase Assistant use the verified
-  `MukeshKumar1803` repos. Codebase Assistant keeps "LlamaIndex CodeSplitter
-  (tree-sitter)" and its `20 tok/s`, `0`, `3B/7B`, `AST-aware` metrics.
+  `MukeshKumar1803` repos. Codebase Assistant uses the owner-corrected
+  Tree-sitter AST chunking (200–1500 char bounds, file-role headers; 36 files /
+  126 chunks in 115.8s on CPU), exact line-level citations, and MD5-cached
+  incremental reindexing on save, plus its `20 tok/s`, `0`, `3B/7B`,
+  `AST-aware` metrics.
 - Keep existing classes, IDs, section order, dark mode, reduced motion, SEO,
   security headers, no-iframe rule, and generated covers.
 - No phone number, fake metrics/media, invented employer, EmailJS, or fake
@@ -432,8 +435,8 @@ git commit -m "content: sync education and certifications with resume"
 - Produces: Song links to `MukeshKumar1803/Song-Frontend` and
   `MukeshKumar1803/Song-Backend`; Codebase Assistant links to
   `MukeshKumar1803/CodeBase-Assistant`.
-- Produces: Codebase Assistant stack keeps `LlamaIndex`; source label is
-  `Source`.
+- Produces: Codebase Assistant stack uses `Tree-sitter` (no `LlamaIndex`);
+  source label is `Source`.
 - Produces: Song source label is `Frontend source`; backend label stays
   `Backend source`.
 
@@ -444,7 +447,7 @@ In `projects-restyle.spec.ts`:
 - Change Song source URLs to the new handle.
 - Set Codebase Assistant `source` to the verified URL and stop expecting
   `source: null`.
-- Keep `CODEBASE_STACK` including `LlamaIndex`.
+- Keep `CODEBASE_STACK` including `Tree-sitter`, not `LlamaIndex`.
 - Add assertions that the Codebase Assistant card shows a `Source` link and no
   `Live demo` link.
 
@@ -511,14 +514,17 @@ Keep all existing true metrics and generated cover. Add a short
 Update `summary`, `highlights`, and body to include:
 
 - fully offline VS Code extension, no data leaves the machine;
-- FastAPI backend with LlamaIndex CodeSplitter for AST-aware chunking;
+- FastAPI backend with Tree-sitter AST chunking (200–1500 char bounds) and
+  file-role headers, replacing generic splitters; 36 files / 126 chunks indexed
+  in 115.8s on CPU;
 - `jina-embeddings-v2-base-code` embeddings in ChromaDB;
 - hybrid dense + BM25 retrieval with re-ranking;
 - Qwen2.5-Coder 3B/7B via Ollama/llama.cpp at 20 tok/s on CPU;
 - incremental reindexing on save, multi-turn memory, and file-path + line-number
   citations.
 
-Keep `LlamaIndex` in `stack` and keep the source link. Do not invent a live demo.
+Keep `Tree-sitter` in `stack` (remove `LlamaIndex`) and keep the source link.
+Do not invent a live demo.
 
 - [ ] **Step 6: Run the focused checks**
 

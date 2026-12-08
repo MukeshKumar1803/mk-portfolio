@@ -52,7 +52,7 @@ problem: When a developer wants an assistant to reason about their own codebase,
 
 highlights:
   - Fully offline VS Code extension; no data leaves the machine.
-  - FastAPI backend with Tree-sitter AST chunking (200–1500 character bounds) and file-role headers, replacing generic splitters.
+  - FastAPI backend with Tree-sitter AST chunking (200–1500 character bounds) and file-role headers, replacing generic splitters; a measured full reindex indexed 36 files / 126 chunks in 115.8s on CPU.
   - "`jina-embeddings-v2-base-code` embeddings in ChromaDB."
   - Hybrid dense + BM25 retrieval with re-ranking.
   - Qwen2.5-Coder 3B/7B via Ollama/llama.cpp at 20 tok/s on CPU.
