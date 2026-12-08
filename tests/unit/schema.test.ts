@@ -21,7 +21,7 @@ describe('personSchema', () => {
 
     expect(schema['@type']).toBe('Person');
     expect(schema.name).toBe('Mukesh Kumar');
-    expect(schema.sameAs).toContain('https://github.com/mk90909876-art');
+    expect(schema.sameAs).toContain('https://github.com/MukeshKumar1803');
   });
 });
 

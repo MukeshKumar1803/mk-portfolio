@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
 const EMAIL = 'mukeshkumar924725@gmail.com';
-const GITHUB = 'https://github.com/mk90909876-art';
+const GITHUB = 'https://github.com/MukeshKumar1803';
 
 const contact = (page: Page) => page.locator('#contact');
 const details = (page: Page) => contact(page).locator('[data-contact-details]');

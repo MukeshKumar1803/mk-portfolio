@@ -2,16 +2,16 @@ const fallbackUrl = 'https://mukesh-portfolio.pages.dev';
 
 export const site = {
   name: 'Mukesh Kumar',
-  role: 'Full-stack developer',
+  role: 'Computer Science undergraduate (2027)',
   location: 'Hyderabad, India',
   email: 'mukeshkumar924725@gmail.com',
-  github: 'https://github.com/mk90909876-art',
+  github: 'https://github.com/MukeshKumar1803',
   url: (import.meta.env.PUBLIC_SITE_URL ?? '').trim() || fallbackUrl,
   resume: '/resume/Mukesh-Kumar-Resume.pdf',
   availability: 'Open to 2027 software engineering internships',
-  defaultTitle: 'Mukesh Kumar — Full-stack developer',
+  defaultTitle: 'Mukesh Kumar — Computer Science undergraduate',
   defaultDescription:
-    'Full-stack developer in Hyderabad building resilient React, Node.js, and PostgreSQL products. Case study: Song, an installable music PWA.',
+    'Computer Science undergraduate (2027) in Hyderabad specializing in Python, TypeScript, and local LLM systems. Building low-latency RAG pipelines, vector search, and full-stack web apps with FastAPI, React, and PostgreSQL.',
   defaultOgImage: '/og/default.png',
 } as const;
 

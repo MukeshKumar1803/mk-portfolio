@@ -9,7 +9,7 @@ test('home exposes canonical, Open Graph, and Person JSON-LD', async ({ page }) 
   );
   await expect(page.locator('meta[property="og:title"]')).toHaveAttribute(
     'content',
-    'Mukesh Kumar — Full-stack developer',
+    'Mukesh Kumar — Computer Science undergraduate',
   );
 
   const jsonLd = await page

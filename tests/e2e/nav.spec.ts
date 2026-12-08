@@ -298,7 +298,7 @@ test('footer is restyled, centered, with only real social links', async ({
   const github = footer.getByRole('link', { name: /github/i });
   await expect(github).toHaveAttribute(
     'href',
-    'https://github.com/mk90909876-art',
+    'https://github.com/MukeshKumar1803',
   );
 
   // No invented profiles.

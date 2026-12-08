@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 test('home presents the featured Song case study', async ({ page }) => {
   await page.goto('/');
 
-  await expect(page).toHaveTitle('Mukesh Kumar — Full-stack developer');
+  await expect(page).toHaveTitle('Mukesh Kumar — Computer Science undergraduate');
   // Restyle hero: h1 is the rose greeting, h2 names the person, and the
   // evidenced role phrases live in the h3 typewriter line (see hero.spec.ts).
   await expect(page.getByRole('heading', { level: 1 })).toContainText(
@@ -22,4 +22,5 @@ test('home presents the featured Song case study', async ({ page }) => {
   await expect(
     page.getByRole('link', { name: 'mukeshkumar924725@gmail.com' }),
   ).toHaveAttribute('href', 'mailto:mukeshkumar924725@gmail.com');
+  await expect(page.locator('body')).not.toContainText('9247259852');
 });
