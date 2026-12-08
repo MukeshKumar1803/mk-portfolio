@@ -72,6 +72,14 @@ test('about: section, About Me heading, intro, italic quote, View Resume button'
   await expect(intro).toBeVisible();
   await expect(intro).toContainText('Mukesh Kumar');
   await expect(intro).toContainText('Hyderabad');
+  await expect(intro).toContainText('St. Martin\'s Engineering College');
+  await expect(intro).toContainText('2027');
+  await expect(intro).toContainText('Python');
+  await expect(intro).toContainText('TypeScript');
+  await expect(intro).toContainText('local LLM systems');
+  await expect(intro).toContainText('Song');
+  await expect(intro).toContainText('Codebase Assistant');
+  await expect(intro).toContainText('FastAPI');
   const introClass = (await intro.getAttribute('class')) ?? '';
   expect(introClass).toContain('text-lg');
   expect(introClass).toContain('md:text-xl');
@@ -159,6 +167,9 @@ test('about: three real cards (Education, Building, Certifications) with rose ar
   await expect(building).toContainText('Song');
   await expect(building).toContainText('Codebase Assistant');
   await expect(building).toContainText('this site');
+  await expect(building).toContainText('cross-platform');
+  await expect(building).toContainText('PWA music player');
+  await expect(building).toContainText('offline RAG');
   await expect(section).not.toContainText('Current Role');
 
   // 3. Certifications — the three real certificates from certifications.ts.

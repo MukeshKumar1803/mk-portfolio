@@ -2,10 +2,10 @@ import { expect, test, type Page } from '@playwright/test';
 
 const EXPECTED_WORDS = [
   'Full-stack developer',
-  'Frontend',
-  'Backend',
-  'React/Node',
-  'AI/ML',
+  'Python & TypeScript',
+  'Local LLM systems',
+  'RAG pipelines',
+  'Vector search',
 ] as const;
 
 const hero = (page: Page) => page.locator('#hero');
@@ -103,10 +103,10 @@ test('hero: id, min-h, order, h1 rose, h2 name, h3 rose typewriter, monogram, #a
   const staticText = page.locator('[data-typewriter-static]');
   await expect(staticText).toHaveCount(1);
   await expect(staticText).toContainText('Full-stack developer');
-  await expect(staticText).toContainText('Frontend');
-  await expect(staticText).toContainText('Backend');
-  await expect(staticText).toContainText('React/Node');
-  await expect(staticText).toContainText('AI/ML');
+  await expect(staticText).toContainText('Python, TypeScript');
+  await expect(staticText).toContainText('local LLM systems');
+  await expect(staticText).toContainText('RAG pipelines');
+  await expect(staticText).toContainText('vector search');
 
   // Reserve height so the swapping typewriter line causes no CLS.
   const reserved = await h3.evaluate((el) => {
@@ -187,7 +187,7 @@ test('hero: typewriter loops through evidenced words with a | cursor', async ({
       async () => (await typewriter(page).textContent())?.trim() ?? '',
       { timeout: 15_000 },
     )
-    .toBe('Frontend');
+    .toBe('Python & TypeScript');
 
   // And it keeps looping (does not stop after the second phrase).
   await expect
@@ -195,7 +195,7 @@ test('hero: typewriter loops through evidenced words with a | cursor', async ({
       async () => (await typewriter(page).textContent())?.trim() ?? '',
       { timeout: 20_000 },
     )
-    .toBe('Backend');
+    .toBe('Local LLM systems');
 });
 
 test('hero: entrance motion runs normally but is static under reduced motion', async ({

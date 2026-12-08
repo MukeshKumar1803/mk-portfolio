@@ -10,10 +10,10 @@
 
 export const TYPEWRITER_WORDS = [
   'Full-stack developer',
-  'Frontend',
-  'Backend',
-  'React/Node',
-  'AI/ML',
+  'Python & TypeScript',
+  'Local LLM systems',
+  'RAG pipelines',
+  'Vector search',
 ] as const;
 
 export const TYPEWRITER_TYPE_SPEED = 70;
