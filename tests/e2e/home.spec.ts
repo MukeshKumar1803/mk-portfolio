@@ -22,5 +22,8 @@ test('home presents the featured Song case study', async ({ page }) => {
   await expect(
     page.getByRole('link', { name: 'mukeshkumar924725@gmail.com' }),
   ).toHaveAttribute('href', 'mailto:mukeshkumar924725@gmail.com');
-  await expect(page.locator('body')).not.toContainText('9247259852');
+  for (const route of ['/', '/projects/', '/projects/song/', '/nope/']) {
+    await page.goto(route);
+    await expect(page.locator('body')).not.toContainText('9247259852');
+  }
 });

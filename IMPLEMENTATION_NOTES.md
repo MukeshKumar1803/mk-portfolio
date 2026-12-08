@@ -12,7 +12,7 @@ This repository is the **execution copy** of the planning pack in
 | Location | Hyderabad, India |
 | GitHub | `https://github.com/MukeshKumar1803` |
 | Education | B.Tech CSE, St. Martin's Engineering College, Hyderabad, Expected 2027, Current CGPA 8.34; Intermediate (MPC), Sri Chaitanya Junior Kalasala, 2023, 93%; SSC, Shanti Vidya Niketan High School, 2021, GPA 10/10 |
-| Certifications | OCI AI Foundations Associate (Oracle University, Dec 2026), Aviatrix ACE Multicloud Network Associate (Aviatrix, Inc., Jan 2026), Automation Anywhere Certified Advanced Automation Professional (Automation Anywhere, Feb 2026) |
+| Certifications | OCI AI Foundations Associate (Oracle University, Dec 2026), Automation Anywhere Certified Advanced Automation Professional (Automation Anywhere, Feb 2026), Aviatrix ACE Multicloud Network Associate (Aviatrix, Inc., Jan 2026) |
 
 The planning pack was written before the resume was available and contains
 `mk1078773@email.com` and `CGPA 8.45`. Any such value in the plan or content spec

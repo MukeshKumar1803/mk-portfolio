@@ -212,10 +212,10 @@ SEO contracts are kept.
   (`border-gray-200 dark:border-gray-700`).
 - Content: real education (St. Martin's Engineering College, expected
   2027, CGPA 8.34) and real certifications (Oracle OCI AI Foundations
-  Associate, Oracle University, Dec 2026; Aviatrix ACE Multicloud
-  Network Associate, Aviatrix, Inc., Jan 2026; Automation Anywhere
+  Associate, Oracle University, Dec 2026; Automation Anywhere
   Certified Advanced Automation Professional, Automation Anywhere, Feb
-  2026).
+  2026; Aviatrix ACE Multicloud Network Associate, Aviatrix, Inc.,
+  Jan 2026).
 - No fabricated company logos, employer names, dates, or achievements.
   Where a logo/avatar tile is needed, use our generated monogram or no
   tile. Checkmarks and tech pills (`rounded-full`) may decorate real

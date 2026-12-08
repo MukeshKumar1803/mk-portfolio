@@ -75,7 +75,7 @@ The question I wanted to answer was narrower: can a fully offline assistant, run
 
 ## What I built
 
-A fully offline VS Code extension backed by FastAPI; no data leaves the machine. The backend uses Tree-sitter AST chunking for AST-aware chunking. Chunks have 200–1500 character bounds and carry file-role headers, replacing generic splitters. `jina-embeddings-v2-base-code` embeddings are persisted in ChromaDB, and local inference is served through Ollama and llama.cpp.
+A fully offline VS Code extension backed by FastAPI; no data leaves the machine. The backend uses Tree-sitter AST chunking with 200–1500 character bounds and file-role headers, replacing generic splitters. `jina-embeddings-v2-base-code` embeddings are persisted in ChromaDB, and local inference is served through Ollama and llama.cpp.
 
 ## Architecture
 

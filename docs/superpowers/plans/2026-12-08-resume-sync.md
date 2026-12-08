@@ -84,7 +84,7 @@ Vitest, Playwright, axe, Lighthouse, linkinator.
   `site.defaultDescription` from the resume profile.
 - Produces: unchanged `site.resume = '/resume/Mukesh-Kumar-Resume.pdf'`.
 
-- [ ] **Step 1: Update the failing contracts in tests**
+- [x] **Step 1: Update the failing contracts in tests**
 
 Change the expected GitHub URL in `tests/unit/schema.test.ts`,
 `tests/e2e/contact.spec.ts`, `tests/e2e/nav.spec.ts` to
@@ -97,7 +97,7 @@ Change the expected page/OG title in `tests/e2e/seo.spec.ts` and
 Add a `home.spec.ts` assertion that the home page contains no phone number:
 `await expect(page.locator('body')).not.toContainText('9247259852');`.
 
-- [ ] **Step 2: Run the tests to verify they fail**
+- [x] **Step 2: Run the tests to verify they fail**
 
 Run:
 `cmd /c "npm run build && npx playwright test tests/e2e/contact.spec.ts tests/e2e/nav.spec.ts tests/e2e/seo.spec.ts tests/e2e/home.spec.ts"`
@@ -105,7 +105,7 @@ Run:
 Expected: FAIL on the old GitHub URL/title, and on the phone assertion only if
 the site currently exposes it (it does not).
 
-- [ ] **Step 3: Update `src/data/site.ts`**
+- [x] **Step 3: Update `src/data/site.ts`**
 
 Set:
 
@@ -119,19 +119,19 @@ defaultDescription:
 
 Do not add a phone field.
 
-- [ ] **Step 4: Replace the PDF**
+- [x] **Step 4: Replace the PDF**
 
 Copy `C:\Users\mk107\Downloads\Resume (1).pdf` over
 `public/resume/Mukesh-Kumar-Resume.pdf`. Keep the filename and path unchanged.
 
-- [ ] **Step 5: Run the focused checks**
+- [x] **Step 5: Run the focused checks**
 
 Run:
 `cmd /c "npm run check && npm test && npm run build && npx playwright test tests/e2e/contact.spec.ts tests/e2e/nav.spec.ts tests/e2e/seo.spec.ts tests/e2e/home.spec.ts"`
 
 Expected: PASS.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add public/resume/Mukesh-Kumar-Resume.pdf src/data/site.ts tests/unit/schema.test.ts tests/e2e/contact.spec.ts tests/e2e/nav.spec.ts tests/e2e/seo.spec.ts tests/e2e/home.spec.ts
@@ -157,28 +157,28 @@ git commit -m "content: sync identity and resume artifact"
 - Produces: About intro naming St. Martin's, 2027, Python, TypeScript, local LLM
   systems, Song, Codebase Assistant, FastAPI.
 
-- [ ] **Step 1: Update `hero.spec.ts`**
+- [x] **Step 1: Update `hero.spec.ts`**
 
 Set `EXPECTED_WORDS` to the five phrases above. Keep the first phrase assertion
 (`Full-stack developer`) so reduced-motion tests still start static. Update the
 static-text assertions to include `Python & TypeScript`, `Local LLM systems`,
 `RAG pipelines`, and `Vector search`.
 
-- [ ] **Step 2: Update `about.spec.ts`**
+- [x] **Step 2: Update `about.spec.ts`**
 
 Assert the intro contains `St. Martin's Engineering College`, `2027`, `Python`,
 `TypeScript`, `local LLM systems`, `Song`, `Codebase Assistant`, and `FastAPI`.
 Keep the existing `Hyderabad` and `CGPA 8.34` assertions. Assert the Building
 card contains `cross-platform` (or `PWA music player`) and `offline RAG`.
 
-- [ ] **Step 3: Run the focused tests to verify they fail**
+- [x] **Step 3: Run the focused tests to verify they fail**
 
 Run:
 `cmd /c "npm run build && npx playwright test tests/e2e/hero.spec.ts tests/e2e/about.spec.ts"`
 
 Expected: FAIL on the old typewriter/static/about copy.
 
-- [ ] **Step 4: Implement the copy**
+- [x] **Step 4: Implement the copy**
 
 In `src/scripts/typewriter.ts`, set `TYPEWRITER_WORDS` to:
 
@@ -209,14 +209,14 @@ Replace the Building card copy with:
 > Currently building Song, a cross-platform PWA music player, and Codebase
 > Assistant, an offline RAG pipeline, along with this site.
 
-- [ ] **Step 5: Run the focused checks**
+- [x] **Step 5: Run the focused checks**
 
 Run:
 `cmd /c "npm run check && npm run build && npx playwright test tests/e2e/hero.spec.ts tests/e2e/about.spec.ts"`
 
 Expected: PASS.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add src/components/sections/Hero.astro src/scripts/typewriter.ts src/components/sections/About.astro tests/e2e/hero.spec.ts tests/e2e/about.spec.ts
@@ -237,7 +237,7 @@ git commit -m "content: sync hero and about with resume"
   `Languages`, `Frontend`, `Backend`, `Database`, `Tools`, `Concepts`.
 - Produces: exact names from the resume; no extra AI/ML group.
 
-- [ ] **Step 1: Update `skills.spec.ts`**
+- [x] **Step 1: Update `skills.spec.ts`**
 
 Replace `EXPECTED_GROUPS` with:
 
@@ -255,14 +255,14 @@ const EXPECTED_GROUPS = [
 Remove `Java` from the negative "not invented" regex. Keep the no-`%`, no-media,
 overflow, dark, reduced-motion, and card-shape assertions.
 
-- [ ] **Step 2: Run the test to verify it fails**
+- [x] **Step 2: Run the test to verify it fails**
 
 Run:
 `cmd /c "npm run build && npx playwright test tests/e2e/skills.spec.ts"`
 
 Expected: FAIL on group names/count.
 
-- [ ] **Step 3: Replace `src/data/skills.ts` content**
+- [x] **Step 3: Replace `src/data/skills.ts` content**
 
 Keep the same types/helpers. Use these groups and icons:
 
@@ -277,7 +277,7 @@ Concepts: OOP/layout, Data Structures/layers, DBMS/database, RAG/search, Vector 
 
 Update the file-level comment: the inventory now mirrors the current resume.
 
-- [ ] **Step 4: Update the Skills summary**
+- [x] **Step 4: Update the Skills summary**
 
 In `Skills.astro`, replace the summary with:
 
@@ -285,14 +285,14 @@ In `Skills.astro`, replace the summary with:
 > FastAPI, React, PostgreSQL, and local LLM tooling - plus the computer science
 > fundamentals behind them.
 
-- [ ] **Step 5: Run the focused checks**
+- [x] **Step 5: Run the focused checks**
 
 Run:
 `cmd /c "npm run check && npm run build && npx playwright test tests/e2e/skills.spec.ts"`
 
 Expected: PASS.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add src/data/skills.ts src/components/sections/Skills.astro tests/e2e/skills.spec.ts
@@ -318,7 +318,7 @@ git commit -m "content: sync skills with resume"
 - Experience still renders exactly two `[data-experience-card]` cards and keeps
   the `id="experience"` / `Education & Certifications` heading.
 
-- [ ] **Step 1: Update `experience.spec.ts`**
+- [x] **Step 1: Update `experience.spec.ts`**
 
 Set `EXPECTED_CERTIFICATIONS` to:
 
@@ -338,20 +338,20 @@ Set certification pills to:
 `['Oracle Cloud Infrastructure', 'Automation Anywhere', 'Aviatrix']`.
 Keep two cards, six decorative checks, and no-employment/no-media assertions.
 
-- [ ] **Step 2: Update `about.spec.ts`**
+- [x] **Step 2: Update `about.spec.ts`**
 
 Assert the Education card contains `Intermediate (MPC)`, `93%`, `SSC`, and
 `GPA 10/10`. Assert the Certifications card contains `Oracle University`,
 `Automation Anywhere`, and `Aviatrix, Inc.`.
 
-- [ ] **Step 3: Run the focused tests to verify they fail**
+- [x] **Step 3: Run the focused tests to verify they fail**
 
 Run:
 `cmd /c "npm run build && npx playwright test tests/e2e/experience.spec.ts tests/e2e/about.spec.ts"`
 
 Expected: FAIL on the missing education entries/issuers.
 
-- [ ] **Step 4: Create `src/data/education.ts` and update certifications**
+- [x] **Step 4: Create `src/data/education.ts` and update certifications**
 
 Create:
 
@@ -389,7 +389,7 @@ export const education: readonly EducationEntry[] = [
 
 Update `src/data/certifications.ts` to the three objects above with `issuer`.
 
-- [ ] **Step 5: Render all entries**
+- [x] **Step 5: Render all entries**
 
 In `Experience.astro`, keep the first card heading `St. Martin's Engineering
 College`, degree, location/year, then add an "Earlier education" list for the
@@ -403,14 +403,14 @@ In `About.astro`, replace the Education card body with the three-entry summary
 (St. Martin's + CGPA, Intermediate MPC 93%, SSC GPA 10/10) and show each
 certification's issuer next to its date.
 
-- [ ] **Step 6: Run the focused checks**
+- [x] **Step 6: Run the focused checks**
 
 Run:
 `cmd /c "npm run check && npm run build && npx playwright test tests/e2e/experience.spec.ts tests/e2e/about.spec.ts"`
 
 Expected: PASS.
 
-- [ ] **Step 7: Commit**
+- [x] **Step 7: Commit**
 
 ```bash
 git add src/data/education.ts src/data/certifications.ts src/components/sections/Experience.astro src/components/sections/About.astro tests/e2e/experience.spec.ts tests/e2e/about.spec.ts
@@ -440,7 +440,7 @@ git commit -m "content: sync education and certifications with resume"
 - Produces: Song source label is `Frontend source`; backend label stays
   `Backend source`.
 
-- [ ] **Step 1: Update project tests**
+- [x] **Step 1: Update project tests**
 
 In `projects-restyle.spec.ts`:
 
@@ -458,7 +458,7 @@ Codebase Assistant page shows a `Source` link with the verified URL and no
 In `projects.spec.ts`, no content change is required unless a URL assertion is
 added; keep the filter tests intact.
 
-- [ ] **Step 2: Run the tests to verify they fail**
+- [x] **Step 2: Run the tests to verify they fail**
 
 Run:
 `cmd /c "npm run build && npx playwright test tests/e2e/projects.spec.ts tests/e2e/projects-restyle.spec.ts tests/e2e/case-study.spec.ts"`
@@ -466,7 +466,7 @@ Run:
 Expected: FAIL on old GitHub URLs, missing Codebase Assistant source, and the
 `Frontend source` label.
 
-- [ ] **Step 3: Add `sourceLabel` and render it**
+- [x] **Step 3: Add `sourceLabel` and render it**
 
 In `src/content.config.ts`, add `sourceLabel: z.string().optional()` to the
 `links` object. In `src/pages/projects/[...slug].astro`, render
@@ -490,7 +490,7 @@ links:
   source: https://github.com/MukeshKumar1803/CodeBase-Assistant
 ```
 
-- [ ] **Step 4: Sync Song points**
+- [x] **Step 4: Sync Song points**
 
 Update `summary`, `highlights`, and the body so the resume bullets appear:
 
@@ -509,7 +509,7 @@ Update `summary`, `highlights`, and the body so the resume bullets appear:
 Keep all existing true metrics and generated cover. Add a short
 "Failure-tolerant import" section for the importer points.
 
-- [ ] **Step 5: Sync Codebase Assistant points**
+- [x] **Step 5: Sync Codebase Assistant points**
 
 Update `summary`, `highlights`, and body to include:
 
@@ -526,14 +526,14 @@ Update `summary`, `highlights`, and body to include:
 Keep `Tree-sitter` in `stack` (remove `LlamaIndex`) and keep the source link.
 Do not invent a live demo.
 
-- [ ] **Step 6: Run the focused checks**
+- [x] **Step 6: Run the focused checks**
 
 Run:
 `cmd /c "npm run check && npm run build && npx playwright test tests/e2e/projects.spec.ts tests/e2e/projects-restyle.spec.ts tests/e2e/case-study.spec.ts"`
 
 Expected: PASS.
 
-- [ ] **Step 7: Commit**
+- [x] **Step 7: Commit**
 
 ```bash
 git add src/content/projects/song.mdx src/content/projects/codebase-assistant.mdx src/content.config.ts "src/pages/projects/[...slug].astro" tests/e2e/projects.spec.ts tests/e2e/projects-restyle.spec.ts tests/e2e/case-study.spec.ts
@@ -550,14 +550,14 @@ git commit -m "content: sync project case studies with resume"
 - Modify: `docs/design/DIRECTION.md` only for the current GitHub/skills/certs
   references (leave historical plans/specs unchanged)
 
-- [ ] **Step 1: Update current notes**
+- [x] **Step 1: Update current notes**
 
 In `IMPLEMENTATION_NOTES.md`, set GitHub to
 `https://github.com/MukeshKumar1803`, add all three education entries, add
 issuers to certifications, and note the 2026-12-08 resume replacement. Keep the
 phone out of any public-content instruction.
 
-- [ ] **Step 2: Check for stale runtime references**
+- [x] **Step 2: Check for stale runtime references**
 
 Run:
 `rg -n "mk90909876-art" src tests public README.md IMPLEMENTATION_NOTES.md`
@@ -565,7 +565,7 @@ Run:
 Expected: no matches in `src`, `tests`, or `public`. Historical docs may still
 match and are intentionally left alone.
 
-- [ ] **Step 3: Run the full gate**
+- [x] **Step 3: Run the full gate**
 
 Run each fresh:
 
@@ -583,7 +583,7 @@ cmd /c npm run check:links
 Expected: all exit 0. Record counts/CLS honestly. If Lighthouse fails for a
 pre-existing/CI-specific reason, report the exact failure; do not claim green.
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 ```bash
 git add IMPLEMENTATION_NOTES.md README.md docs/design/DIRECTION.md

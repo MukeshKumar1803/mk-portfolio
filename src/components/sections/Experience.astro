@@ -16,10 +16,9 @@ const primaryEducation = education[0];
 const earlierEducation = education.slice(1);
 
 const educationHighlights = [
-  'Current CGPA 8.34',
-  'Intermediate (MPC) 93%',
-  'SSC GPA 10/10',
-] as const;
+  primaryEducation.result,
+  ...education.slice(1).map((entry) => `${entry.credential} ${entry.result}`),
+];
 
 const educationTech = ['Python', 'Java', 'C', 'JavaScript', 'TypeScript', 'SQL'] as const;
 
