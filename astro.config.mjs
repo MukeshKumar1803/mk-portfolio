@@ -10,7 +10,7 @@ const { PUBLIC_SITE_URL } = loadEnv(
   process.cwd(),
   '',
 );
-const fallbackSite = 'https://mukesh-portfolio.pages.dev';
+const fallbackSite = 'https://mk-portfolio-4ua.pages.dev';
 // Treat empty/whitespace as unset; only the single PUBLIC_SITE_URL var is read.
 const site = (PUBLIC_SITE_URL ?? '').trim() || fallbackSite;
 

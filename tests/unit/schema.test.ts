@@ -30,7 +30,7 @@ describe('websiteSchema', () => {
     const schema = websiteSchema();
 
     expect(schema['@type']).toBe('WebSite');
-    expect(schema.url).toContain('mukesh-portfolio.pages.dev');
+    expect(schema.url).toContain('mk-portfolio-4ua.pages.dev');
   });
 });
 
@@ -39,7 +39,7 @@ describe('projectSchema', () => {
     const schema = projectSchema({
       title: 'Song',
       description: 'A music PWA case study.',
-      url: 'https://mukesh-portfolio.pages.dev/projects/song/',
+      url: 'https://mk-portfolio-4ua.pages.dev/projects/song/',
       keywords: ['React', 'Supabase'],
     });
 

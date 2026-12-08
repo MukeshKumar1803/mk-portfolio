@@ -74,7 +74,7 @@ function songSvg() {
       `<text x="64" y="250" font-family="${SERIF}" font-size="64" fill="${T.ink}">A music PWA that</text>`,
       `<text x="64" y="326" font-family="${SERIF}" font-size="64" fill="${T.ink}">survives the phone</text>`,
       `<text x="64" y="430" font-family="${SANS}" font-size="28" fill="${T.muted}">Streams at 320 kbps. Five RLS tables. Three rate-limit tiers.</text>`,
-      `<text x="64" y="560" font-family="${SANS}" font-size="24" fill="${T.muted}">mukesh-portfolio.pages.dev</text>`,
+      `<text x="64" y="560" font-family="${SANS}" font-size="24" fill="${T.muted}">mk-portfolio-4ua.pages.dev</text>`,
       `<rect x="1108" y="150" width="12" height="120" fill="${T.accent}"/>`,
       rule(64, H - 64, 1072, T.line, 1),
     ].join(""),

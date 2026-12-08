@@ -5,7 +5,7 @@ test('home exposes canonical, Open Graph, and Person JSON-LD', async ({ page }) 
 
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
     'href',
-    'https://mukesh-portfolio.pages.dev/',
+    'https://mk-portfolio-4ua.pages.dev/',
   );
   await expect(page.locator('meta[property="og:title"]')).toHaveAttribute(
     'content',
@@ -23,7 +23,7 @@ test('robots.txt points at the canonical sitemap', async ({ request }) => {
   const response = await request.get('/robots.txt');
   expect(response.ok()).toBeTruthy();
   expect(await response.text()).toContain(
-    'Sitemap: https://mukesh-portfolio.pages.dev/sitemap-index.xml',
+    'Sitemap: https://mk-portfolio-4ua.pages.dev/sitemap-index.xml',
   );
 });
 
@@ -35,7 +35,7 @@ test('sitemap includes the Song case study', async ({ request }) => {
 
   const child = await request.get('/sitemap-0.xml');
   expect(await child.text()).toContain(
-    'https://mukesh-portfolio.pages.dev/projects/song/',
+    'https://mk-portfolio-4ua.pages.dev/projects/song/',
   );
 });
 

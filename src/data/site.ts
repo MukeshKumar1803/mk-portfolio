@@ -1,4 +1,4 @@
-const fallbackUrl = 'https://mukesh-portfolio.pages.dev';
+const fallbackUrl = 'https://mk-portfolio-4ua.pages.dev';
 
 export const site = {
   name: 'Mukesh Kumar',

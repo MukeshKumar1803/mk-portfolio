@@ -203,7 +203,7 @@ test('contracts: robots sitemap, security headers, redirects, no iframe', async 
   const robots = await request.get('/robots.txt');
   expect(robots.ok()).toBeTruthy();
   expect(await robots.text()).toContain(
-    'Sitemap: https://mukesh-portfolio.pages.dev/sitemap-index.xml',
+    'Sitemap: https://mk-portfolio-4ua.pages.dev/sitemap-index.xml',
   );
 
   const headers = readFileSync(join(process.cwd(), 'public/_headers'), 'utf8');

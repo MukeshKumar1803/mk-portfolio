@@ -52,7 +52,7 @@ work package. Do not push.
 
 ## 4. Canonical URL
 
-Keep the fallback `https://mukesh-portfolio.pages.dev` everywhere the plan uses it.
+Keep the fallback `https://mk-portfolio-4ua.pages.dev` everywhere the plan uses it.
 The Cloudflare project can be created later; the folder name `mk-portfolio` does not
 change the URL.
 

@@ -88,7 +88,7 @@ motion), axe accessibility scans, horizontal-overflow checks at
 pages. Treat pixel-level fidelity as unverified by eye.
 
 Set `PUBLIC_SITE_URL` to override the canonical origin (default
-`https://mukesh-portfolio.pages.dev`). An empty value is treated as unset.
+`https://mk-portfolio-4ua.pages.dev`). An empty value is treated as unset.
 
 ## Content
 

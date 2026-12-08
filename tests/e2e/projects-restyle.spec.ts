@@ -367,7 +367,7 @@ test('song case study: restyled header, pills, metrics, diagram, callout, link-o
   const work = jsonLd.find((entry) => entry['@type'] === 'CreativeWork');
   expect(work).toBeTruthy();
   expect(work?.name).toBe('Song');
-  expect(work?.url).toBe('https://mukesh-portfolio.pages.dev/projects/song/');
+  expect(work?.url).toBe('https://mk-portfolio-4ua.pages.dev/projects/song/');
 
   // Original header actions kept, restyled rose.
   const liveApp = page.getByRole('link', { name: /open live app/i });
